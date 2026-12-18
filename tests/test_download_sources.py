@@ -61,3 +61,24 @@ def test_download_then_skip(tmp_path):
     d2 = ds.Downloader(root, dry_run=False, force=False, workers=2)
     d2.run_source(src)
     assert [r["status"] for r in d2.log_rows] == ["skipped"]
+
+
+def test_semicolon_subjects_without_locations_use_panoptes(tmp_path, monkeypatch):
+    """Iguanas from Above export: ';'-separated, image_name in metadata, no locations column."""
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    (src_dir / "a.jpg").write_bytes(b"a")
+    meta = json.dumps({"site": "SFM1", "image_name": "SFM01-1-1_100.jpg"}).replace('"', '""')
+    (src_dir / "subjects.csv").write_text(
+        "subject_id;project_id;metadata;classifications_count\n"
+        f'47967838;11905;"{meta}";20\n')
+    calls = []
+
+    def fake_panoptes(ids, batch=100):
+        calls.append(ids)
+        return {"47967838": {"0": (src_dir / "a.jpg").as_uri()}}
+
+    monkeypatch.setattr(ds, "panoptes_locations", fake_panoptes)
+    assert ds.zooniverse_image_urls(src_dir / "subjects.csv") == [
+        ("SFM01-1-1_100.jpg", (src_dir / "a.jpg").as_uri())]
+    assert calls == [["47967838"]]

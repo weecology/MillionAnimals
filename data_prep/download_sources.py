@@ -34,6 +34,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -71,7 +72,7 @@ SOURCES: list[Source] = [
         assets=[
             Asset("annotations", "iguanas-from-above-subjects-GoldStandard.csv",
                   "https://ndownloader.figshare.com/files/46812514",
-                  note="Zooniverse subjects export: subject_id, metadata, image locations"),
+                  note="Zooniverse subjects export (; separated): subject_id, metadata.image_name"),
             Asset("annotations", "iguanas-from-above-aggregateddataset-GoldStandard.csv",
                   "https://ndownloader.figshare.com/files/46812517",
                   note="expert gold-standard counts per subject"),
@@ -80,7 +81,7 @@ SOURCES: list[Source] = [
                   note="volunteer classifications with point marks (~261 MB)"),
             Asset("images", "zooniverse_subjects", method="zooniverse_subjects",
                   from_csv="iguanas-from-above-subjects-GoldStandard.csv", expected_count=4345,
-                  note="drone image tiles listed in the subjects CSV 'locations' column"),
+                  note="drone image tiles; URLs looked up per subject_id in the Zooniverse API"),
         ],
         links=["https://doi.org/10.6084/m9.figshare.25196306"],
     ),
@@ -155,20 +156,61 @@ def now() -> str:
     return dt.datetime.now().isoformat(timespec="seconds")
 
 
-def zooniverse_image_urls(subjects_csv: Path) -> list[tuple[str, str]]:
-    """(file name, url) for every image in a Zooniverse subjects export."""
-    out = []
+PANOPTES_API = "https://www.zooniverse.org/api/subjects"
+
+
+def read_zooniverse_subjects(subjects_csv: Path) -> list[dict]:
+    """Rows of a Zooniverse subjects export (comma- or semicolon-separated)."""
     csv.field_size_limit(1 << 30)
     with open(subjects_csv, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        if "locations" not in (reader.fieldnames or []):
-            raise ValueError(f"{subjects_csv.name} has no 'locations' column "
-                             f"(columns: {reader.fieldnames}); cannot list images")
-        for row in reader:
-            locs = json.loads(row.get("locations") or "{}")
-            for i, url in sorted(locs.items()):
-                ext = Path(url.split("?")[0]).suffix or ".jpg"
-                out.append((f"{row['subject_id']}_{i}{ext}", url))
+        header = f.readline()
+        f.seek(0)
+        delim = ";" if header.count(";") > header.count(",") else ","
+        rows = list(csv.DictReader(f, delimiter=delim))
+    if rows and "subject_id" not in rows[0]:
+        raise ValueError(f"{subjects_csv.name} has no subject_id column "
+                         f"(columns: {list(rows[0])}); cannot list images")
+    return rows
+
+
+def panoptes_locations(subject_ids: list[str], batch: int = 100) -> dict[str, dict]:
+    """subject_id -> {frame index: image URL}, from the public Zooniverse (Panoptes) API."""
+    out: dict[str, dict] = {}
+    headers = {"Accept": "application/vnd.api+json; version=1",
+               "Content-Type": "application/json"}
+    for i in range(0, len(subject_ids), batch):
+        ids = subject_ids[i:i + batch]
+        url = f"{PANOPTES_API}?id={','.join(ids)}&page_size={batch}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
+                                    timeout=60) as r:
+            data = json.load(r)
+        for subj in data.get("subjects", []):
+            # locations is a list of {mime type: url}, one per frame.
+            out[str(subj["id"])] = {str(k): next(iter(loc.values()))
+                                    for k, loc in enumerate(subj.get("locations", []))}
+    return out
+
+
+def zooniverse_image_urls(subjects_csv: Path) -> list[tuple[str, str]]:
+    """(file name, url) for every image of every subject in a Zooniverse subjects export.
+
+    Uses the export's `locations` column when present; otherwise (as in the Iguanas from
+    Above figshare release, which only keeps `metadata`) looks the subjects up in the
+    Panoptes API. Files are named by metadata `image_name` when given, else by subject id.
+    """
+    rows = read_zooniverse_subjects(subjects_csv)
+    if rows and "locations" in rows[0]:
+        locs = {r["subject_id"]: json.loads(r["locations"] or "{}") for r in rows}
+    else:
+        locs = panoptes_locations([r["subject_id"] for r in rows])
+    out = []
+    for r in rows:
+        meta = json.loads(r.get("metadata") or "{}")
+        frames = sorted(locs.get(r["subject_id"], {}).items())
+        for i, url in frames:
+            ext = Path(url.split("?")[0]).suffix or ".jpg"
+            name = meta.get("image_name") if len(frames) == 1 else None
+            out.append((name or f"{r['subject_id']}_{i}{ext}", url))
     return out
 
 
@@ -242,17 +284,19 @@ class Downloader:
                      f"~{asset.expected_count:,} images; URLs read from {asset.from_csv} "
                      "once it is downloaded")
             return self.dry_run
+        if self.dry_run:
+            rows = read_zooniverse_subjects(subjects)
+            have = sum(1 for p in (self.raw / src.slug / "images").glob("*") if p.is_file())
+            self.log(src.slug, "images", asset.name, PANOPTES_API, "would-fetch",
+                     f"{len(rows):,} subjects listed; {have:,} images already on disk")
+            return True
         try:
             items = zooniverse_image_urls(subjects)
-        except ValueError as e:
+        except (ValueError, OSError) as e:
             self.log(src.slug, "images", asset.name, "", "failed", str(e))
             return False
         todo = [(n, u) for n, u in items
                 if not ((self.raw / src.slug / "images" / n).exists() and f"images/{n}" in manifest)]
-        if self.dry_run:
-            self.log(src.slug, "images", asset.name, "", "would-fetch",
-                     f"{len(todo):,} of {len(items):,} images still to fetch")
-            return True
         print(f"  fetching {len(todo):,} of {len(items):,} images with {self.workers} workers")
         with ThreadPoolExecutor(self.workers) as pool:
             results = list(pool.map(
