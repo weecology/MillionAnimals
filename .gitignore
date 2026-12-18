@@ -176,3 +176,4 @@ workflows/kaggle_noaa_right_whale/*.csv
 workflows/kaggle_noaa_right_whale/*.zip
 workflows/kaggle_noaa_right_whale/slurm-*.out
 workflows/kaggle_noaa_right_whale/slurm-*.err
+.venv/

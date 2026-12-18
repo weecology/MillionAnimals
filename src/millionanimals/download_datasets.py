@@ -41,9 +41,9 @@ def main():
     for dataset in config.datasets:
         print(f'=== {dataset} ===')
         millionanimals.get_dataset(dataset=dataset,
-                                 root_dir=config.root_dir,
-                                 unlabeled=config.unlabeled,
-                                 download=True)
+                                   root_dir=config.root_dir,
+                                   unlabeled=config.unlabeled,
+                                   download=True)
 
 
 if __name__ == '__main__':

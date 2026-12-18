@@ -1,5 +1,5 @@
 millionanimals package
-====================
+======================
 
 Subpackages
 -----------
@@ -14,7 +14,7 @@ Submodules
 ----------
 
 millionanimals.download\_datasets module
---------------------------------------
+----------------------------------------
 
 .. automodule:: millionanimals.download_datasets
    :members:
@@ -22,7 +22,7 @@ millionanimals.download\_datasets module
    :show-inheritance:
 
 millionanimals.get\_dataset module
---------------------------------
+----------------------------------
 
 .. automodule:: millionanimals.get_dataset
    :members:
@@ -30,7 +30,7 @@ millionanimals.get\_dataset module
    :show-inheritance:
 
 millionanimals.version module
----------------------------
+-----------------------------
 
 .. automodule:: millionanimals.version
    :members:

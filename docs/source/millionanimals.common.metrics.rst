@@ -1,11 +1,11 @@
 millionanimals.common.metrics package
-===================================
+=====================================
 
 Submodules
 ----------
 
 millionanimals.common.metrics.all\_metrics module
------------------------------------------------
+-------------------------------------------------
 
 .. automodule:: millionanimals.common.metrics.all_metrics
    :members:
@@ -13,7 +13,7 @@ millionanimals.common.metrics.all\_metrics module
    :show-inheritance:
 
 millionanimals.common.metrics.loss module
----------------------------------------
+-----------------------------------------
 
 .. automodule:: millionanimals.common.metrics.loss
    :members:
@@ -21,7 +21,7 @@ millionanimals.common.metrics.loss module
    :show-inheritance:
 
 millionanimals.common.metrics.metric module
------------------------------------------
+-------------------------------------------
 
 .. automodule:: millionanimals.common.metrics.metric
    :members:

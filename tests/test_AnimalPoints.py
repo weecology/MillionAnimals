@@ -103,6 +103,7 @@ def test_AnimalPoints_eval(dataset, pred_tensor):
     eval_results, eval_string = ds.eval(all_y_pred, all_y_true, test_dataset.metadata_array)
     assert "keypoint_acc_avg" in eval_results.keys()
 
+@pytest.mark.network
 def test_AnimalPoints_download(tmpdir):
     ds = AnimalPointsDataset(download=True, root_dir=tmpdir, version="0.0")
     train_dataset = ds.get_subset("train")

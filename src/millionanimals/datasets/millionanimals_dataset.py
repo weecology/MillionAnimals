@@ -88,7 +88,7 @@ class MillionAnimalsDataset:
                 np.random.permutation(split_idx)[:num_to_retain])
 
         return MillionAnimalsSubset(self, split_idx, transform,
-                                  self.geometry_name)
+                                    self.geometry_name)
 
     def check_init(self):
         """Convenience function to check that the WILDSDataset is properly configured."""
@@ -98,7 +98,8 @@ class MillionAnimalsDataset:
         ]
         for attr_name in required_attrs:
             assert hasattr(
-                self, attr_name), f'MillionAnimalsDataset is missing {attr_name}.'
+                self,
+                attr_name), f'MillionAnimalsDataset is missing {attr_name}.'
 
         # Check that data directory exists
         if not os.path.exists(self.data_dir):
@@ -198,7 +199,8 @@ class MillionAnimalsDataset:
 
         Keys should match up with split_names.
         """
-        return getattr(self, '_split_dict', MillionAnimalsDataset.DEFAULT_SPLITS)
+        return getattr(self, '_split_dict',
+                       MillionAnimalsDataset.DEFAULT_SPLITS)
 
     @property
     def split_names(self):
@@ -455,9 +457,8 @@ class MillionAnimalsSubset(MillionAnimalsDataset):
     def __init__(self, dataset, indices, transform=None, geometry_name="y"):
         """This acts like `torch.utils.data.Subset`, but on `millionanimalsDatasets`.
 
-        We
-        pass in `transform` (which is used for data augmentation) explicitly
-        because it can potentially vary on the training vs. test subsets.
+        We pass in `transform` (which is used for data augmentation) explicitly because it can
+        potentially vary on the training vs. test subsets.
         """
         self.dataset = dataset
         self.indices = indices
