@@ -30,6 +30,28 @@ For a full smoke-test of the pipeline (download -> format -> package -> train), 
 - `workflows/animalboxes_bootstrap/README.md`
 - `workflows/animalboxes_bootstrap/run_end_to_end.sh`
 
+## Converting Annotations to the Shared Format
+
+`data_prep/converters/` turns each source's annotations into one shared format, the same
+`geometry, image_path, label, source` CSV that `package_datasets.py` reads:
+
+- `geometry` is WKT in image pixel coordinates (origin top-left): boxes as axis-aligned
+  `POLYGON`s, points as `POINT`, outlines as `POLYGON`.
+- `label` is `Animal` by default; the class the source published is kept in an optional
+  `original_label` column.
+- `converters.to_deepforest(df)` adds DeepForest columns (`xmin, ymin, xmax, ymax` or `x, y`).
+
+Readers for common formats (`converters/formats.py`): COCO JSON, YOLO txt, Pascal VOC XML,
+Label Studio JSON export, DeepForest CSV and any one-row-per-annotation table. From the repo root:
+
+```bash
+python -m data_prep.converters coco --input instances.json --images-dir images \
+    --source "Smith et al. 2023" --output data_prep/annotations/smith2023.csv
+```
+
+Source-specific converters live in `converters/sources/`. Every converter's output goes
+through `converters.write_annotations`, which validates columns and geometries before writing.
+
 ## Adding a New Animal Dataset
 
 1. **Create a dataset script**: Copy `DATASET_TEMPLATE.py` and rename it for your dataset (e.g., `WildlifeDrones2024.py`)
