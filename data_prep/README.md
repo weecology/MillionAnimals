@@ -33,8 +33,20 @@ bash data_prep/setup_hipergator.sh            # or: sbatch data_prep/setup_hiper
 python data_prep/download_sources.py --dry-run
 ```
 
-Each source lands in `raw/<source_slug>/` with a `_manifest.json` (url, bytes, sha256). Every attempt
-is appended to `download_log.csv`. Re-runs skip finished files. Kaggle sources need `~/.kaggle/kaggle.json`.
+`download_sources.py` only fetches sources where **both imagery and annotations** are public. The
+`SOURCES` list at the top of the script says, per source, where the images and the label files come
+from; sources whose public files are only count tables or a paper PDF stay in the list as
+`unavailable` (or `manual`) with the reason, so they show in the dry run and the log.
+`--dry-run` lists the expected images and annotation files per source and writes nothing.
+
+Each source lands in `raw/<source_slug>/{images,annotations}/` with a `_manifest.json` (url, bytes,
+sha256) and its own `download_log.csv`; every attempt is also appended to the top-level
+`download_log.csv`. A source that finishes gets a `_COMPLETE` marker and is skipped on re-runs
+(`--force` re-checks it); an unfinished source resumes, skipping files already in its manifest.
+Kaggle sources need `~/.kaggle/kaggle.json`.
+
+`source_registry/ready_to_download_links.csv` is the original link catalogue and is no longer read by
+the script: most of its rows are count spreadsheets, not labelled imagery.
 
 ## Bootstrap End-to-End Workflow (AnimalBoxes)
 
