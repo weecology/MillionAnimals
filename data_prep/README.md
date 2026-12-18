@@ -23,6 +23,19 @@ We run a first-pass curation from the Airborne worksheet in the collection sprea
 
 This pass creates metadata and scaffolds only. No datasets are downloaded in this step.
 
+## Downloading Open Sources (HiPerGator)
+
+`setup_hipergator.sh` creates `/blue/ewhite/b.weinstein/MillionAnimals/{raw,annotations,logs}`,
+clones this repo to `/blue/ewhite/b.weinstein/src/MillionAnimals`, and runs `download_sources.py`:
+
+```bash
+bash data_prep/setup_hipergator.sh            # or: sbatch data_prep/setup_hipergator.sh
+python data_prep/download_sources.py --dry-run
+```
+
+Each source lands in `raw/<source_slug>/` with a `_manifest.json` (url, bytes, sha256). Every attempt
+is appended to `download_log.csv`. Re-runs skip finished files. Kaggle sources need `~/.kaggle/kaggle.json`.
+
 ## Bootstrap End-to-End Workflow (AnimalBoxes)
 
 For a full smoke-test of the pipeline (download -> format -> package -> train), see:
