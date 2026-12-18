@@ -49,7 +49,14 @@ python -m data_prep.converters coco --input instances.json --images-dir images \
     --source "Smith et al. 2023" --output data_prep/annotations/smith2023.csv
 ```
 
-Source-specific converters live in `converters/sources/`. Every converter's output goes
+Source-specific converters live in `converters/sources/`:
+
+- `iguanas_from_above.py`: expert point marks from the Iguanas from Above gold standard
+  Zooniverse export on figshare.
+- `wildlifemapper.py`: per-image JSON boxes from WildlifeMapper / Mara-Wildlife (only a
+  sample is public so far).
+
+The NOAA right whale (`sources_kaggle/`) and MillionTrees bootstrap scripts already write this format. Every converter's output goes
 through `converters.write_annotations`, which validates columns and geometries before writing.
 
 ## Adding a New Animal Dataset

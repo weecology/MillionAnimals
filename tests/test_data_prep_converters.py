@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from data_prep.converters import formats, schema  # noqa: E402
 from data_prep.converters.__main__ import main as cli_main  # noqa: E402
-from data_prep.converters.sources import wildlifemapper  # noqa: E402
+from data_prep.converters.sources import iguanas_from_above, wildlifemapper  # noqa: E402
 
 
 def bounds(df, i=0):
@@ -295,3 +295,46 @@ def test_cli_writes_validated_csv(coco_json, images, tmp_path):
     df = pd.read_csv(out)
     assert list(df.columns[:4]) == schema.REQUIRED_COLUMNS
     assert len(df) == 2
+
+
+def _zooniverse_row(cid, subject, created, expert, image_key, image, marks):
+    annotations = [{"task": "T0", "value": "Yes" if marks else "No"},
+                   {"task": "T2", "value": marks},
+                   {"task": "T4", "value": [{"x": 1, "y": 1, "tool_label": "Crabs"}]}]
+    return {
+        "classification_id": cid,
+        "expert": expert,
+        "created_at": created,
+        "annotations": json.dumps(annotations),
+        "subject_data": json.dumps({str(subject): {"retired": None, image_key: image}}),
+        "subject_ids": subject,
+    }
+
+
+def test_iguanas_from_above(tmp_path):
+    iguana = {"x": 10.5, "y": 20.0, "tool": 2, "tool_label": "Partial iguana"}
+    male = {"x": 3, "y": 4, "tool": 0, "tool_label": "Adult Male alone"}
+    rows = [
+        # Non-expert marks are ignored.
+        _zooniverse_row(1, 100, "2020-07-20 10:00:00 UTC", None, "image_name", "A.jpg",
+                        [male, male]),
+        # Two expert passes on one subject: the later one wins.
+        _zooniverse_row(2, 100, "2020-07-20 11:00:00 UTC", "expert", "image_name", "A.jpg",
+                        [male]),
+        _zooniverse_row(3, 100, "2020-07-21 11:00:00 UTC", "expert", "image_name", "A.jpg",
+                        [iguana, male]),
+        # Later launches spell the key "Image_name".
+        _zooniverse_row(4, 200, "2022-01-01 11:00:00 UTC", "expert", "Image_name", "B.jpg",
+                        [iguana]),
+        # Expert saw no iguanas.
+        _zooniverse_row(5, 300, "2022-01-01 11:00:00 UTC", "expert", "Image_name", "C.jpg", []),
+    ]
+    csv = tmp_path / "classifications.csv"
+    pd.DataFrame(rows).to_csv(csv, index=False)
+
+    df = iguanas_from_above.convert(csv)
+    schema.validate(df)
+    assert df.image_path.tolist() == ["A.jpg", "A.jpg", "B.jpg"]
+    assert df.geometry.tolist() == ["POINT (10.5 20)", "POINT (3 4)", "POINT (10.5 20)"]
+    assert df.original_label.tolist() == ["Partial iguana", "Adult Male alone", "Partial iguana"]
+    assert set(df.label) == {"Animal"}
