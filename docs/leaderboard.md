@@ -71,29 +71,103 @@ Once you have trained a model and evaluated its performance, you can submit your
    - Example prediction visualizations
    - Instructions for reproducing results
 
-## Official
+# Results
 
-| Name | Citation | Official Split | 
-|------|----------|----------------|
-|       |            |                  |
-|       |            |                  |
-|       |            |                  |
+## How results are produced
 
-## Zero-shot
+The leaderboard copies the MillionTrees layout:
 
+- `existing_models/<model>/predict.py` runs a released detector, unchanged, on an evaluation set
+  and writes `predictions_<split>.csv` and `results_<split>.{json,txt}`. Every wrapper shares
+  `existing_models/common.py`, so all models see the same images and are scored in the same way.
+- `src/millionanimals/evaluation.py` does the scoring. Ground truth and predictions both use the
+  shared annotation format from `data_prep/converters` (WKT `geometry`, `image_path`, `source`).
+- `scripts/make_benchmark_table.py` rebuilds the tables below from the result files. Only runs
+  listed in its `RUNS` registry are published.
+- `existing_models/slurm/submit_all_eval.sh` submits every evaluation on HiPerGator.
 
-| Name | Citation | Official Split |
-|------|----------|----------------|
-|       |            |                  |
-|       |            |                  |
-|       |            |                  |
+## How to read the metrics
 
-## Cross-geometry
+- **AP40px** is the headline metric. A prediction matches an animal when their centres are
+  within 40 pixels of each other. Matching is greedy and one-to-one in descending score order,
+  and AP is the area under the precision-recall curve. This is the AP@40px used by OWL (Chacón
+  et al. 2026) and DroneMegaDetector (Elchik et al. 2026). Because it needs only centres, it
+  scores point models (OWL) and box models (DeepForest, RF-DETR) on the same scale, and it is
+  not affected by how tightly each source drew its boxes.
+- **Best F1** is the highest F1 over all score thresholds. It compares models whose scores are
+  calibrated differently without choosing a threshold for each one.
+- **Box AP40** is COCO-style AP at IoU 0.4, the MillionTrees box metric. It is reported only
+  when both the ground truth and the predictions are boxes. It is often far below AP40px for
+  zero-shot models, because sources differ in box style: for example, Kabra expert boxes include
+  the shadow and padding, while DeepForest draws tight boxes.
+- **Precision, Recall, F1 and Count error** are measured at a fixed score of 0.3. Count error
+  is (predicted − true) / true, summed over the source's images.
+- Every metric is computed per source and then averaged across sources, so a large source does
+  not dominate.
 
-### Points to Polygons
+**Known limitations of the zero-shot set.** The shared format has one row per animal, so empty
+images are not included and false positives on empty frames are not measured. A fixed 40 px
+radius is generous for the smallest Big Bird targets (about 12 px) and strict for nothing in
+this set. MillionTrees moved to a radius normalized by GSD, and MillionAnimals should do the
+same once per-source GSD is recorded. NOAA Kotzebue labels come from a thermally triggered
+review, so seals the review missed can count as false positives.
 
-### Points to Boxes
+**Training overlap.** "Zero-shot" means the released weights were run unchanged. It does not
+guarantee the model never saw these sources. Izembek and the Kabra "drones for ducks" imagery
+are part of the merged data for the retrained Weecology bird detector, so check which
+`weecology/deepforest-bird` revision a row used (see Run configuration) before reading its
+Izembek and Kabra scores as out-of-distribution. DroneMegaDetector lists Kabra Birds as an
+external test set, not training data.
 
-### Boxes to Polygons
+<!-- BEGIN GENERATED -->
+### lila-airborne-v0
 
+Open zero-shot evaluation set built from LILA BC by `data_prep/eval_sets/lila_airborne.py` (seed 0): Kabra UAS waterfowl (12 images), Izembek brant (10), NOAA Kotzebue seals (10) and Big Bird (10); 3,696 animals.
 
+Centre-distance radius 40 px, box IoU 0.4; precision, recall, F1 and count error at score 0.3. Sorted by AP40px, averaged across sources.
+
+| Model | Type | AP40px | Best F1 | Box AP40 | Precision | Recall | F1 | Count error |
+|---|---|---|---|---|---|---|---|---|
+| DroneMegaDetector | zero-shot | 0.634 | 0.641 | 0.537 | 0.745 | 0.536 | 0.592 | -11.5% |
+| DeepForest-bird | zero-shot | 0.572 | 0.565 | 0.280 | 0.475 | 0.645 | 0.491 | +248.1% |
+
+AP40px by source:
+
+| Model | BigBird | Izembek_brant | Kabra_UAS_waterfowl | NOAA_Kotzebue_seals |
+|---|---|---|---|---|
+| DroneMegaDetector | 0.551 | 0.728 | 0.813 | 0.442 |
+| DeepForest-bird | 0.809 | 0.797 | 0.657 | 0.024 |
+
+| Source | Images | Animals |
+|---|---|---|
+| BigBird | 10 | 187 |
+| Izembek_brant | 10 | 1242 |
+| Kabra_UAS_waterfowl | 12 | 2243 |
+| NOAA_Kotzebue_seals | 10 | 24 |
+
+### Run configuration
+
+| Model | Split | weights | revision | patch_size | tile_size | overlap | tile_overlap | score_threshold | eval_score_threshold | seconds_per_image |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DroneMegaDetector | lila-airborne-v0 | DroneMegaDetector_RFDETRMedium_2026.10.04.pth | - | - | 1280 | - | 100 | 0.05 | 0.3 | 56.924 |
+| DeepForest-bird | lila-airborne-v0 | weecology/deepforest-bird | main | 400 | - | - | - | 0.05 | 0.3 | 152.028 |
+
+<!-- END GENERATED -->
+
+## Models
+
+| Model | Output | Weights | Licence |
+|---|---|---|---|
+| DeepForest-bird | boxes | [weecology/deepforest-bird](https://huggingface.co/weecology/deepforest-bird) | MIT |
+| DeepForest-marine | boxes | [weecology/deepforest-marine-biodiversity](https://huggingface.co/weecology/deepforest-marine-biodiversity) (gated) | - |
+| DeepForest-livestock | boxes | [weecology/deepforest-livestock](https://huggingface.co/weecology/deepforest-livestock) | MIT |
+| DroneMegaDetector | boxes (person, animal, vehicle; animal scored) | [GitHub release v1.1](https://github.com/ConservationDronesAI/DroneMegaDetector/releases) | MIT |
+| OWL-C / OWL-D | points | [Zenodo 20802844](https://zenodo.org/records/20802844), code at [microsoft/MegaDetector-Overhead](https://github.com/microsoft/MegaDetector-Overhead) | CC BY-NC-SA 4.0 (weights) |
+
+Planned: CountGD (points, text prompt "animal"), HerdNet, and the YOLO and Grounding DINO
+baselines from the DroneMegaDetector paper once their weights are released.
+
+## Fine-tuned results
+
+The official, zero-shot and cross-geometry fine-tuning tasks above will be filled in once the
+packaged AnimalBoxes, AnimalPoints and AnimalPolygons releases exist.

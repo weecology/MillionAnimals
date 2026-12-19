@@ -1,0 +1,45 @@
+Average AP40px across source: 0.572
+Average AP_IoU40 across source: 0.280
+Average best_F1 across source: 0.565
+Average precision across source: 0.475
+Average recall across source: 0.645
+Average F1 across source: 0.491
+Average count_MAE across source: 45.675
+Average count_error across source: 2.481
+
+source: BigBird (images=10, gt=187, pred=495)
+  AP40px: 0.809
+  AP_IoU40: nan
+  best_F1: 0.769
+  precision: 0.341
+  recall: 0.904
+  F1: 0.496
+  count_MAE: 33.000
+  count_error: 1.647
+source: Izembek_brant (images=10, gt=1242, pred=985)
+  AP40px: 0.797
+  AP_IoU40: 0.466
+  best_F1: 0.765
+  precision: 0.860
+  recall: 0.682
+  F1: 0.761
+  count_MAE: 49.500
+  count_error: -0.207
+source: Kabra_UAS_waterfowl (images=12, gt=2243, pred=2109)
+  AP40px: 0.657
+  AP_IoU40: 0.358
+  best_F1: 0.647
+  precision: 0.658
+  recall: 0.619
+  F1: 0.638
+  count_MAE: 79.500
+  count_error: -0.060
+source: NOAA_Kotzebue_seals (images=10, gt=24, pred=229)
+  AP40px: 0.024
+  AP_IoU40: 0.014
+  best_F1: 0.079
+  precision: 0.039
+  recall: 0.375
+  F1: 0.071
+  count_MAE: 20.700
+  count_error: 8.542
