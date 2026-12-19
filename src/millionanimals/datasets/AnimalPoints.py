@@ -32,6 +32,7 @@ class AnimalPointsDataset(MillionAnimalsDataset):
     License:
         This dataset is distributed under Creative Commons Attribution License
     """
+
     _dataset_name = 'AnimalPoints'
     _versions_dict = {
         '0.0': {

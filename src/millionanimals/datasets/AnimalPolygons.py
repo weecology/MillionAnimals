@@ -17,8 +17,8 @@ import torch
 
 
 class AnimalPolygonsDataset(MillionAnimalsDataset):
-    """The AnimalPolygons dataset is a collection of tree annotations annotated as multi-point polygon
-    locations.
+    """The AnimalPolygons dataset is a collection of tree annotations annotated as multi-point
+    polygon locations.
 
     The dataset is comprised of many sources from across the world.
 
@@ -41,6 +41,7 @@ class AnimalPolygonsDataset(MillionAnimalsDataset):
     License:
         This dataset is distributed under the Creative Commons Attribution License.
     """
+
     _dataset_name = 'AnimalPolygons'
     _versions_dict = {
         '0.0': {
@@ -229,7 +230,6 @@ class AnimalPolygonsDataset(MillionAnimalsDataset):
     def eval(self, y_pred, y_true, metadata):
         """The main evaluation metric, detection_acc_avg_dom, measures the simple average of the
         detection accuracies of each domain."""
-
         results = {}
         results_str = ''
         for metric in self.metrics:

@@ -45,6 +45,7 @@ class AnimalBoxesDataset(MillionAnimalsDataset):
 
     License: Creative Commons Attribution License
     """
+
     _dataset_name = 'AnimalBoxes'
     _versions_dict = {
         '0.0': {
@@ -180,7 +181,6 @@ class AnimalBoxesDataset(MillionAnimalsDataset):
         The main evaluation metric, detection_acc_avg_dom, measures the simple average of the
         detection accuracies of each domain.
         """
-
         results = {}
         results_str = ''
         for metric in self.metrics:

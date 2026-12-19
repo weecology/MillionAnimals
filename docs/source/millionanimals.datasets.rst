@@ -1,11 +1,11 @@
 millionanimals.datasets package
-=============================
+===============================
 
 Submodules
 ----------
 
 millionanimals.datasets.AnimalBoxes module
---------------------------------------
+------------------------------------------
 
 .. automodule:: millionanimals.datasets.AnimalBoxes
    :members:
@@ -13,7 +13,7 @@ millionanimals.datasets.AnimalBoxes module
    :show-inheritance:
 
 millionanimals.datasets.AnimalPoints module
----------------------------------------
+-------------------------------------------
 
 .. automodule:: millionanimals.datasets.AnimalPoints
    :members:
@@ -21,7 +21,7 @@ millionanimals.datasets.AnimalPoints module
    :show-inheritance:
 
 millionanimals.datasets.AnimalPolygons module
------------------------------------------
+---------------------------------------------
 
 .. automodule:: millionanimals.datasets.AnimalPolygons
    :members:
@@ -29,7 +29,7 @@ millionanimals.datasets.AnimalPolygons module
    :show-inheritance:
 
 millionanimals.datasets.download\_utils module
---------------------------------------------
+----------------------------------------------
 
 .. automodule:: millionanimals.datasets.download_utils
    :members:
@@ -37,7 +37,7 @@ millionanimals.datasets.download\_utils module
    :show-inheritance:
 
 millionanimals.datasets.millionanimals\_dataset module
---------------------------------------------------
+------------------------------------------------------
 
 .. automodule:: millionanimals.datasets.millionanimals_dataset
    :members:

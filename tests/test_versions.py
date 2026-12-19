@@ -5,6 +5,7 @@ import urllib.request
 
 DATASET_CLASSES = [AnimalPolygons.AnimalPolygonsDataset, AnimalBoxes.AnimalBoxesDataset, AnimalPoints.AnimalPointsDataset]
 
+@pytest.mark.skip(reason="No MillionAnimals data release is published on GitHub yet; re-enable once the dataset release exists")
 @pytest.mark.parametrize("dataset_class", DATASET_CLASSES)
 def test_dataset_url_exists(dataset_class, tmpdir):
     """Test that dataset URLs exist but don't actually download"""
