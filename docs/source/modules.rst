@@ -1,5 +1,5 @@
 millionanimals
-============
+==============
 
 .. toctree::
    :maxdepth: 4

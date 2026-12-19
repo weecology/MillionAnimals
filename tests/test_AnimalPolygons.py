@@ -124,6 +124,7 @@ def test_AnimalPolygons_eval(dataset):
     assert "accuracy" in eval_results.keys()
     assert "recall" in eval_results.keys()
 
+@pytest.mark.skip(reason="No MillionAnimals data release is published on GitHub yet; re-enable once the dataset release exists")
 def test_AnimalPolygons_download(tmpdir):
     ds = AnimalPolygonsDataset(download=True, root_dir=tmpdir, version="0.0")
     train_dataset = ds.get_subset("train")

@@ -10,7 +10,9 @@ class Metric:
         self._name = name
 
     def _compute(self, y_pred, y_true):
-        """Helper function for computing the metric. Subclasses should implement this.
+        """Helper function for computing the metric.
+
+        Subclasses should implement this.
 
         Args:
             - y_pred (Tensor): Predicted targets or model output
@@ -64,7 +66,9 @@ class Metric:
         return f'count_group:{group_idx}'
 
     def compute(self, y_pred, y_true, return_dict=True):
-        """Computes metric. This is a wrapper around _compute.
+        """Computes metric.
+
+        This is a wrapper around _compute.
 
         Args:
             - y_pred (Tensor): Predicted targets or model output
@@ -89,7 +93,9 @@ class Metric:
             return agg_metric
 
     def compute_group_wise(self, y_pred, y_true, g, n_groups, return_dict=True):
-        """Computes metrics for each group. This is a wrapper around _compute.
+        """Computes metrics for each group.
+
+        This is a wrapper around _compute.
 
         Args:
             - y_pred (Tensor): Predicted targets or model output

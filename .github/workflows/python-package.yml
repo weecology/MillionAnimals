@@ -30,12 +30,17 @@ jobs:
       - name: "Checkout code"
         uses: "actions/checkout@v4"
 
+      - name: "Set up Python ${{ matrix.python-version }}"
+        uses: "actions/setup-python@v5"
+        with:
+          python-version: "${{ matrix.python-version }}"
+
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install libgeos-dev
           python -m pip install --upgrade pip
-          pip install .
+          pip install . --extra-index-url https://download.pytorch.org/whl/cpu
 
       - name: Run pytest for everything but test_polygons
         run: pytest -v --ignore-glob="*release*"
@@ -50,7 +55,7 @@ jobs:
       #   run: pytest --nbmake docs/*.ipynb
 
       - name: Run docformatter
-        run: docformatter --wrap-summaries 100 --wrap-descriptions 100  --recursive src/millionanimals/
+        run: docformatter --wrap-summaries 100 --wrap-descriptions 100  --check --recursive src/millionanimals/
 
       - name: Test Docs
         run: |
