@@ -129,12 +129,14 @@ Centre-distance radius 40 px, box IoU 0.4; precision, recall, F1 and count error
 | Model | Type | AP40px | Best F1 | Box AP40 | Precision | Recall | F1 | Count error |
 |---|---|---|---|---|---|---|---|---|
 | DroneMegaDetector | zero-shot | 0.634 | 0.641 | 0.537 | 0.745 | 0.536 | 0.592 | -11.5% |
+| DeepForest-bird | zero-shot | 0.572 | 0.565 | 0.280 | 0.475 | 0.645 | 0.491 | +248.1% |
 
 AP40px by source:
 
 | Model | BigBird | Izembek_brant | Kabra_UAS_waterfowl | NOAA_Kotzebue_seals |
 |---|---|---|---|---|
 | DroneMegaDetector | 0.551 | 0.728 | 0.813 | 0.442 |
+| DeepForest-bird | 0.809 | 0.797 | 0.657 | 0.024 |
 
 | Source | Images | Animals |
 |---|---|---|
@@ -148,6 +150,7 @@ AP40px by source:
 | Model | Split | weights | revision | patch_size | tile_size | overlap | tile_overlap | score_threshold | eval_score_threshold | seconds_per_image |
 |---|---|---|---|---|---|---|---|---|---|---|
 | DroneMegaDetector | lila-airborne-v0 | DroneMegaDetector_RFDETRMedium_2026.10.04.pth | - | - | 1280 | - | 100 | 0.05 | 0.3 | 56.924 |
+| DeepForest-bird | lila-airborne-v0 | weecology/deepforest-bird | main | 400 | - | - | - | 0.05 | 0.3 | 152.028 |
 
 <!-- END GENERATED -->
 
