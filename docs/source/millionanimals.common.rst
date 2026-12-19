@@ -1,5 +1,5 @@
 millionanimals.common package
-===========================
+=============================
 
 Subpackages
 -----------
@@ -13,7 +13,7 @@ Submodules
 ----------
 
 millionanimals.common.data\_loaders module
-----------------------------------------
+------------------------------------------
 
 .. automodule:: millionanimals.common.data_loaders
    :members:
@@ -21,7 +21,7 @@ millionanimals.common.data\_loaders module
    :show-inheritance:
 
 millionanimals.common.grouper module
-----------------------------------
+------------------------------------
 
 .. automodule:: millionanimals.common.grouper
    :members:
@@ -29,7 +29,7 @@ millionanimals.common.grouper module
    :show-inheritance:
 
 millionanimals.common.utils module
---------------------------------
+----------------------------------
 
 .. automodule:: millionanimals.common.utils
    :members:
