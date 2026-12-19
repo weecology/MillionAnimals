@@ -15,6 +15,7 @@ import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -35,6 +36,9 @@ def make_predictor(weights: str, classes: list, score_threshold: float, tile_siz
     size = tile_size or model.model_config.resolution
 
     def detect(image):
+        # supervision >= 0.37 hands the slicer callback NumPy BGR tiles instead of PIL images.
+        if isinstance(image, np.ndarray):
+            image = Image.fromarray(image[..., ::-1])
         d = model.predict(image, threshold=score_threshold, include_source_image=False)
         return sv.Detections(xyxy=d.xyxy, confidence=d.confidence, class_id=d.class_id)
 

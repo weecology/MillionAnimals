@@ -97,7 +97,7 @@ def run(args, model: str, predictor: Predictor | None, config: dict) -> dict:
             # Relative image paths are relative to the annotations CSV.
             for row in predictor(str(root / image)):
                 rows.append({**row, "image_path": image, "label": "Animal"})
-            if i % 25 == 0 or i == len(images):
+            if i % 5 == 0 or i == len(images):
                 rate = (time.time() - start) / i
                 print(f"[{model}] {i}/{len(images)} images, {rate:.2f} s/image", flush=True)
         pred = pd.DataFrame(rows, columns=["geometry", "image_path", "label", "score",

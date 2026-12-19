@@ -11,8 +11,10 @@ predictions, so every model is scored on one cross-geometry metric:
   al. 2026), and lets point models and box models share one table.
 - ``AP_IoU40``: COCO-style average precision at IoU 0.4, the MillionTrees box metric. Only
   defined when both ground truth and predictions are boxes.
-- ``precision``, ``recall`` and ``F1`` at ``score_threshold``, with the same centre-distance
-  matching as ``AP40px``.
+- ``best_F1``: the highest F1 over all score thresholds, so models with different score
+  calibrations can be compared without picking a threshold for each.
+- ``precision``, ``recall`` and ``F1`` at ``score_threshold`` (0.3 by default), with the same
+  centre-distance matching as ``AP40px``.
 - ``count_MAE`` (mean absolute error of per-image counts above ``score_threshold``) and
   ``count_error`` (relative error of the total count).
 
@@ -33,9 +35,9 @@ from shapely import wkt as shapely_wkt
 
 DEFAULT_RADIUS = 40.0
 DEFAULT_IOU = 0.4
-DEFAULT_SCORE_THRESHOLD = 0.1
+DEFAULT_SCORE_THRESHOLD = 0.3
 SOURCE_METRICS = [
-    "AP40px", "AP_IoU40", "precision", "recall", "F1", "count_MAE", "count_error"
+    "AP40px", "AP_IoU40", "best_F1", "precision", "recall", "F1", "count_MAE", "count_error"
 ]
 
 
@@ -124,6 +126,19 @@ def average_precision(tp: np.ndarray, scores: np.ndarray, n_gt: int) -> float:
     return float(np.sum((mrec[idx + 1] - mrec[idx]) * mpre[idx + 1]))
 
 
+def best_f1(tp: np.ndarray, scores: np.ndarray, n_gt: int) -> float:
+    """Highest F1 over all score thresholds, from the same ranking as ``AP40px``."""
+    if n_gt == 0 or len(tp) == 0:
+        return 0.0 if n_gt else float("nan")
+    order = np.argsort(-scores, kind="stable")
+    cum_tp = np.cumsum(tp[order].astype(float))
+    precision = cum_tp / np.arange(1, len(tp) + 1)
+    recall = cum_tp / n_gt
+    f1 = np.where(precision + recall > 0, 2 * precision * recall /
+                  np.maximum(precision + recall, 1e-12), 0)
+    return float(f1.max())
+
+
 def _match_image(gt: pd.DataFrame, pred: pd.DataFrame, radius: float, iou: float,
                  use_boxes: bool):
     scores = pred["score"].to_numpy(float)
@@ -183,6 +198,7 @@ def evaluate_source(gt: pd.DataFrame,
         "n_gt": int(n_gt),
         "n_pred": int(n_pred_thr),
         "AP40px": average_precision(tp, scores, n_gt),
+        "best_F1": best_f1(tp, scores, n_gt),
         "AP_IoU40": average_precision(np.concatenate(all_tp_iou), scores, n_gt)
                     if use_boxes else float("nan"),
         "precision": float(precision),

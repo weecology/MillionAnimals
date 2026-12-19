@@ -50,6 +50,7 @@ def test_points_scored_against_box_centres():
     assert res["precision"] == pytest.approx(2 / 3)
     # ranks: tp, fp, tp -> AP = 1/3 * 1 + 1/3 * 2/3
     assert res["AP40px"] == pytest.approx(1 / 3 + 2 / 9)
+    assert res["best_F1"] == pytest.approx(2 / 3)
 
 
 def test_radius_and_threshold():
