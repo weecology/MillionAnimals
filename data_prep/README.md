@@ -55,6 +55,19 @@ Source-specific converters live in `converters/sources/`:
   Zooniverse export on figshare.
 - `wildlifemapper.py`: per-image JSON boxes from WildlifeMapper / Mara-Wildlife (only a
   sample is public so far).
+- `bird_detector.py`: the merged training data of the Weecology general bird detector
+  (weecology/deepforest-models, on HiPerGator under
+  `/blue/ewhite/b.weinstein/bird_detector_retrain`). Writes one CSV per source: the 2022
+  bird detector paper sources, Izembek, Drones for Ducks, King George Island and SeaBee.
+  BOEM sources are not public and are skipped unless `--access restricted` is given.
+  The `everglades2026` subcommand converts the zero-shot Everglades 2026 set.
+
+  ```bash
+  BASE=/blue/ewhite/b.weinstein/bird_detector_retrain
+  python -m data_prep.converters.sources.bird_detector splits \
+      --splits-dir $BASE/arch_comparison/splits/in_domain \
+      --images-dir $BASE/data --output-dir data_prep/annotations/birds
+  ```
 
 The NOAA right whale (`sources_kaggle/`) and MillionTrees bootstrap scripts already write this format. Every converter's output goes
 through `converters.write_annotations`, which validates columns and geometries before writing.

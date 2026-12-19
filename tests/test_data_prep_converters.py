@@ -338,3 +338,75 @@ def test_iguanas_from_above(tmp_path):
     assert df.geometry.tolist() == ["POINT (10.5 20)", "POINT (3 4)", "POINT (10.5 20)"]
     assert df.original_label.tolist() == ["Partial iguana", "Adult Male alone", "Partial iguana"]
     assert set(df.label) == {"Animal"}
+
+
+# --- Bird detector (deepforest-models) ---------------------------------------------------
+
+from data_prep.converters.sources import bird_detector  # noqa: E402
+
+_BIRD_COLS = "image_path,xmin,ymin,xmax,ymax,label,source,domain,parent\n"
+
+
+@pytest.fixture
+def bird_splits(tmp_path):
+    d = tmp_path / "in_domain"
+    d.mkdir()
+    (d / "train.csv").write_text(
+        _BIRD_COLS +
+        "a.png,10,20,30,40,Bird,everglades,everglades,frameA\n"
+        "a.png,1,2,3,4,Bird,everglades,everglades,frameA\n"
+        "b.png,0,0,0,0,Bird,izembek,izembek,frameB\n"  # empty image
+        "w.png,0,0,0,0,Bird,blank,blank,w\n"
+        "c.png,5,5,15,25,Bird,boem_2016_2020,boem,frameC\n")
+    (d / "val.csv").write_text(_BIRD_COLS + "d.png,0.5,1.5,9.5,8.5,Bird,neill,neill,frameD\n")
+    (d / "test.csv").write_text(_BIRD_COLS + "e.png,2,2,6,6,Bird,kgi,kgi,frameE\n")
+    return d
+
+
+def test_bird_detector_default_skips_restricted_and_empty(bird_splits, tmp_path):
+    df = bird_detector.convert(bird_splits, images_dir=tmp_path / "data")
+    schema.validate(df)
+    assert schema.geometry_kind(df) == "box"
+    assert sorted(df["source"].unique()) == [
+        "King George Island Penguin Nests", "Weinstein et al. 2022 Everglades",
+        "Weinstein et al. 2022 Neill"
+    ]
+    assert len(df) == 4
+    assert (df["label"] == "Animal").all() and (df["original_label"] == "Bird").all()
+    first = df.iloc[0]
+    assert wkt.loads(first["geometry"]).bounds == (10, 20, 30, 40)
+    assert first["image_path"] == os.path.join(str(tmp_path / "data"), "a.png")
+    assert first["parent"] == "frameA"
+
+
+def test_bird_detector_access_and_sources(bird_splits):
+    df = bird_detector.convert(bird_splits, access=["restricted"])
+    assert df["source"].unique().tolist() == ["BOEM Offshore Birds 2016-2020"]
+    df = bird_detector.convert(bird_splits, sources=["kgi"])
+    assert df["source"].unique().tolist() == ["King George Island Penguin Nests"]
+
+
+def test_bird_detector_unknown_source_raises(bird_splits):
+    with open(bird_splits / "test.csv", "a") as f:
+        f.write("z.png,1,1,2,2,Bird,mystery,mystery,z\n")
+    with pytest.raises(ValueError, match="mystery"):
+        bird_detector.convert(bird_splits)
+
+
+def test_bird_detector_cli_writes_one_csv_per_source(bird_splits, tmp_path):
+    out = tmp_path / "birds"
+    bird_detector.main(["splits", "--splits-dir", str(bird_splits), "--output-dir", str(out)])
+    names = sorted(p.name for p in out.glob("*.csv"))
+    assert names == ["king_george_island_penguin_nests.csv",
+                     "weinstein_et_al_2022_everglades.csv", "weinstein_et_al_2022_neill.csv"]
+    schema.validate(pd.read_csv(out / "weinstein_et_al_2022_everglades.csv"))
+
+
+def test_bird_detector_everglades2026(tmp_path):
+    csv = tmp_path / "gt_all.csv"
+    csv.write_text("image_path,xmin,ymin,xmax,ymax,label,species,site,flight,export\n"
+                   "DSC1.JPG,1,2,11,12,Bird,Great Egret,Jetport,f1,e1\n"
+                   "DSC2.JPG,0,0,0,0,Bird,,Jetport,f1,e1\n")
+    df = bird_detector.convert_everglades2026(csv)
+    schema.validate(df)
+    assert len(df) == 1 and df.loc[0, "original_label"] == "Great Egret"
