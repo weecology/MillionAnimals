@@ -62,9 +62,10 @@ def split_into_groups(g):
 
 
 def get_counts(g, n_groups):
-    """This differs from split_into_groups in how it handles missing groups.
+    """Count group members, including groups with no members.
 
-    get_counts always returns a count array of length n_groups, whereas split_into_groups returns a unique_counts
+    This differs from split_into_groups in how it handles missing groups. get_counts always
+    returns a count array of length n_groups, whereas split_into_groups returns a unique_counts
     array whose length is the number of unique groups present in g.
 
     Args:

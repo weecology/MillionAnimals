@@ -60,8 +60,3 @@ dependencies = [
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages.find = {where = ["src"], include = ["millionanimals*"]}
-
-[tool.pytest.ini_options]
-markers = [
-    "network: needs a published dataset release on the internet; deselected in CI with -m 'not network'",
-]
