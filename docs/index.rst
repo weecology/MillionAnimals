@@ -1,5 +1,5 @@
 The MillionAnimals Benchmark for Airborne Animal Detection
-=======================================================
+==========================================================
 
 The MillionAnimals seeks to collect a million animal locations to create a global benchmark for machine learning models for airborne animal detection. Machine learning models need large amounts of data to generate realistic predictions. Existing benchmarks often have small amounts of data, often less than 10,000 animals, from single geographic locations and resolutions. The MillionAnimals will cover a range of backgrounds, taxa, focal views and resolutions from drones, aircraft, and satellite imagery. To make this possible, we need your help!
 

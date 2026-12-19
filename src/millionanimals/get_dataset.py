@@ -1,4 +1,5 @@
 """Module for retrieving MillionAnimals dataset instances."""
+
 from typing import Optional
 import millionanimals
 
