@@ -37,7 +37,8 @@ DEFAULT_RADIUS = 40.0
 DEFAULT_IOU = 0.4
 DEFAULT_SCORE_THRESHOLD = 0.3
 SOURCE_METRICS = [
-    "AP40px", "AP_IoU40", "best_F1", "precision", "recall", "F1", "count_MAE", "count_error"
+    "AP40px", "AP_IoU40", "best_F1", "precision", "recall", "F1", "count_MAE",
+    "count_error"
 ]
 
 
@@ -49,8 +50,8 @@ def _parse(df: pd.DataFrame) -> pd.DataFrame:
     out["cy"] = geoms.map(lambda g: g.centroid.y)
     bounds = np.array([g.bounds for g in geoms]).reshape(-1, 4)
     out[["xmin", "ymin", "xmax", "ymax"]] = bounds
-    is_box = geoms.map(lambda g: g.geom_type == "Polygon" and abs(g.area - g.envelope.area) <
-                       1e-6 and g.area > 0)
+    is_box = geoms.map(lambda g: g.geom_type == "Polygon" and abs(
+        g.area - g.envelope.area) < 1e-6 and g.area > 0)
     out["is_box"] = is_box.values
     return out
 
@@ -99,7 +100,8 @@ def greedy_match(similarity: np.ndarray, scores: np.ndarray, threshold: float,
         return tp
     taken = np.zeros(n_gt, dtype=bool)
     for i in np.argsort(-scores, kind="stable"):
-        row = np.where(taken, -np.inf if higher_is_better else np.inf, similarity[i])
+        row = np.where(taken, -np.inf if higher_is_better else np.inf,
+                       similarity[i])
         j = int(np.argmax(row) if higher_is_better else np.argmin(row))
         ok = row[j] >= threshold if higher_is_better else row[j] <= threshold
         if ok:
@@ -134,33 +136,43 @@ def best_f1(tp: np.ndarray, scores: np.ndarray, n_gt: int) -> float:
     cum_tp = np.cumsum(tp[order].astype(float))
     precision = cum_tp / np.arange(1, len(tp) + 1)
     recall = cum_tp / n_gt
-    f1 = np.where(precision + recall > 0, 2 * precision * recall /
-                  np.maximum(precision + recall, 1e-12), 0)
+    f1 = np.where(
+        precision + recall > 0,
+        2 * precision * recall / np.maximum(precision + recall, 1e-12), 0)
     return float(f1.max())
 
 
-def _match_image(gt: pd.DataFrame, pred: pd.DataFrame, radius: float, iou: float,
-                 use_boxes: bool):
+def _match_image(gt: pd.DataFrame, pred: pd.DataFrame, radius: float,
+                 iou: float, use_boxes: bool):
     scores = pred["score"].to_numpy(float)
-    gxy, pxy = gt[["cx", "cy"]].to_numpy(float), pred[["cx", "cy"]].to_numpy(float)
-    dist = np.sqrt(((pxy[:, None, :] - gxy[None, :, :])**2).sum(-1)) if len(pxy) and len(
-        gxy) else np.zeros((len(pxy), len(gxy)))
+    gxy, pxy = gt[["cx", "cy"]].to_numpy(float), pred[["cx",
+                                                       "cy"]].to_numpy(float)
+    dist = np.sqrt(
+        ((pxy[:, None, :] -
+          gxy[None, :, :])**2).sum(-1)) if len(pxy) and len(gxy) else np.zeros(
+              (len(pxy), len(gxy)))
     tp_dist = greedy_match(dist, scores, radius, higher_is_better=False)
     tp_iou = None
     if use_boxes:
         cols = ["xmin", "ymin", "xmax", "ymax"]
-        ious = _iou_matrix(pred[cols].to_numpy(float), gt[cols].to_numpy(float)) if len(
-            pred) and len(gt) else np.zeros((len(pred), len(gt)))
+        ious = _iou_matrix(
+            pred[cols].to_numpy(float),
+            gt[cols].to_numpy(float)) if len(pred) and len(gt) else np.zeros(
+                (len(pred), len(gt)))
         tp_iou = greedy_match(ious, scores, iou, higher_is_better=True)
     return tp_dist, tp_iou
 
 
-def evaluate_source(gt: pd.DataFrame,
-                    pred: pd.DataFrame,
-                    radius: float = DEFAULT_RADIUS,
-                    iou: float = DEFAULT_IOU,
-                    score_threshold: float = DEFAULT_SCORE_THRESHOLD) -> Dict[str, float]:
-    """Score one source. ``gt`` and ``pred`` must already be parsed with :func:`_parse`."""
+def evaluate_source(
+        gt: pd.DataFrame,
+        pred: pd.DataFrame,
+        radius: float = DEFAULT_RADIUS,
+        iou: float = DEFAULT_IOU,
+        score_threshold: float = DEFAULT_SCORE_THRESHOLD) -> Dict[str, float]:
+    """Score one source.
+
+    ``gt`` and ``pred`` must already be parsed with :func:`_parse`.
+    """
     use_boxes = bool(len(gt)) and bool(gt["is_box"].all()) and bool(
         len(pred) == 0 or pred["is_box"].all())
     images = gt["image_path"].unique()
@@ -192,20 +204,32 @@ def evaluate_source(gt: pd.DataFrame,
     scores = np.concatenate(all_scores) if all_scores else np.zeros(0)
     precision = n_tp_thr / n_pred_thr if n_pred_thr else 0.0
     recall = n_tp_thr / n_gt if n_gt else float("nan")
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
+    f1 = 2 * precision * recall / (precision +
+                                   recall) if precision + recall > 0 else 0.0
     return {
-        "n_images": int(len(images)),
-        "n_gt": int(n_gt),
-        "n_pred": int(n_pred_thr),
-        "AP40px": average_precision(tp, scores, n_gt),
-        "best_F1": best_f1(tp, scores, n_gt),
-        "AP_IoU40": average_precision(np.concatenate(all_tp_iou), scores, n_gt)
-                    if use_boxes else float("nan"),
-        "precision": float(precision),
-        "recall": float(recall),
-        "F1": float(f1),
-        "count_MAE": float(np.mean(count_abs)),
-        "count_error": float((n_pred_thr - n_gt) / n_gt) if n_gt else float("nan"),
+        "n_images":
+            int(len(images)),
+        "n_gt":
+            int(n_gt),
+        "n_pred":
+            int(n_pred_thr),
+        "AP40px":
+            average_precision(tp, scores, n_gt),
+        "best_F1":
+            best_f1(tp, scores, n_gt),
+        "AP_IoU40":
+            average_precision(np.concatenate(all_tp_iou), scores, n_gt)
+            if use_boxes else float("nan"),
+        "precision":
+            float(precision),
+        "recall":
+            float(recall),
+        "F1":
+            float(f1),
+        "count_MAE":
+            float(np.mean(count_abs)),
+        "count_error":
+            float((n_pred_thr - n_gt) / n_gt) if n_gt else float("nan"),
     }
 
 
@@ -228,19 +252,24 @@ def evaluate(gt: pd.DataFrame,
     if "source" not in gt.columns:
         gt["source"] = "all"
     pred = pred[pred["image_path"].isin(set(gt["image_path"]))]
-    pred = _parse(pred) if len(pred) else pred.assign(cx=[], cy=[], xmin=[], ymin=[], xmax=[],
-                                                      ymax=[], is_box=[])
-    image_source = gt.drop_duplicates("image_path").set_index("image_path")["source"]
+    pred = _parse(pred) if len(pred) else pred.assign(
+        cx=[], cy=[], xmin=[], ymin=[], xmax=[], ymax=[], is_box=[])
+    image_source = gt.drop_duplicates("image_path").set_index(
+        "image_path")["source"]
     pred = pred.assign(source=pred["image_path"].map(image_source).values)
 
     sources = {
-        source: evaluate_source(g, pred[pred["source"] == source], radius, iou,
-                                score_threshold)
+        source:
+            evaluate_source(g, pred[pred["source"] == source], radius, iou,
+                            score_threshold)
         for source, g in gt.groupby("source")
     }
     table = pd.DataFrame(sources).T
-    average = {m: float(table[m].mean()) for m in SOURCE_METRICS}  # mean skips NaN
-    average.update({k: int(table[k].sum()) for k in ["n_images", "n_gt", "n_pred"]})
+    average = {
+        m: float(table[m].mean()) for m in SOURCE_METRICS
+    }  # mean skips NaN
+    average.update(
+        {k: int(table[k].sum()) for k in ["n_images", "n_gt", "n_pred"]})
     return {
         "sources": sources,
         "average": average,
@@ -253,23 +282,34 @@ def evaluate(gt: pd.DataFrame,
 
 
 def format_results(results: dict) -> str:
-    """Render evaluation results as text, the format ``scripts/make_benchmark_table.py``
-    reads."""
-    lines = [f"Average {m} across source: {results['average'][m]:.3f}" for m in SOURCE_METRICS]
+    """Render evaluation results as text, the format ``scripts/make_benchmark_table.py`` reads."""
+    lines = [
+        f"Average {m} across source: {results['average'][m]:.3f}"
+        for m in SOURCE_METRICS
+    ]
     lines.append("")
     for source, metrics in sorted(results["sources"].items()):
-        lines.append(f"source: {source} (images={metrics['n_images']}, gt={metrics['n_gt']}, "
-                     f"pred={metrics['n_pred']})")
+        lines.append(
+            f"source: {source} (images={metrics['n_images']}, gt={metrics['n_gt']}, "
+            f"pred={metrics['n_pred']})")
         lines += [f"  {m}: {metrics[m]:.3f}" for m in SOURCE_METRICS]
     return "\n".join(lines) + "\n"
 
 
-def write_results(results: dict, output_dir, model: str, split: str,
+def write_results(results: dict,
+                  output_dir,
+                  model: str,
+                  split: str,
                   config: Optional[dict] = None) -> Path:
     """Write ``results_<split>.json`` and ``results_<split>.txt`` into ``output_dir``."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    payload = {"model": model, "split": split, "config": config or {}, **results}
+    payload = {
+        "model": model,
+        "split": split,
+        "config": config or {},
+        **results
+    }
     json_path = output_dir / f"results_{split}.json"
     json_path.write_text(json.dumps(payload, indent=2, default=float))
     (output_dir / f"results_{split}.txt").write_text(format_results(results))
@@ -278,19 +318,30 @@ def write_results(results: dict, output_dir, model: str, split: str,
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--annotations", required=True, help="Ground-truth shared-format CSV")
-    parser.add_argument("--predictions", required=True,
+    parser.add_argument("--annotations",
+                        required=True,
+                        help="Ground-truth shared-format CSV")
+    parser.add_argument("--predictions",
+                        required=True,
                         help="Predicted shared-format CSV with a score column")
-    parser.add_argument("--model", required=True, help="Model name recorded in the results")
-    parser.add_argument("--split", default="test", help="Name of the evaluation set")
-    parser.add_argument("--output-dir", help="Write results_<split>.{json,txt} here")
+    parser.add_argument("--model",
+                        required=True,
+                        help="Model name recorded in the results")
+    parser.add_argument("--split",
+                        default="test",
+                        help="Name of the evaluation set")
+    parser.add_argument("--output-dir",
+                        help="Write results_<split>.{json,txt} here")
     parser.add_argument("--radius", type=float, default=DEFAULT_RADIUS)
     parser.add_argument("--iou", type=float, default=DEFAULT_IOU)
-    parser.add_argument("--score-threshold", type=float, default=DEFAULT_SCORE_THRESHOLD)
+    parser.add_argument("--score-threshold",
+                        type=float,
+                        default=DEFAULT_SCORE_THRESHOLD)
     args = parser.parse_args(argv)
 
-    results = evaluate(load(args.annotations), load(args.predictions, require_score=True),
-                       args.radius, args.iou, args.score_threshold)
+    results = evaluate(load(args.annotations),
+                       load(args.predictions, require_score=True), args.radius,
+                       args.iou, args.score_threshold)
     print(format_results(results))
     if args.output_dir:
         write_results(results, args.output_dir, args.model, args.split)
