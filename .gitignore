@@ -176,3 +176,8 @@ workflows/kaggle_noaa_right_whale/*.csv
 workflows/kaggle_noaa_right_whale/*.zip
 workflows/kaggle_noaa_right_whale/slurm-*.out
 workflows/kaggle_noaa_right_whale/slurm-*.err
+.venv/
+
+# Raw per-image predictions; results_*.json/txt are committed
+existing_models/**/outputs/**/predictions_*.csv
+lightning_logs/

@@ -1,0 +1,88 @@
+{
+  "model": "DeepForest-bird",
+  "split": "lila-airborne-v0",
+  "config": {
+    "weights": "weecology/deepforest-bird",
+    "revision": "main",
+    "patch_size": 400,
+    "patch_overlap": 0.1,
+    "score_threshold": 0.05,
+    "eval_score_threshold": 0.3,
+    "deepforest": "2.1.0",
+    "seconds_per_image": 152.028,
+    "annotations": "/home/user/data/lila-airborne-v0/annotations.csv",
+    "python": "3.11.18"
+  },
+  "sources": {
+    "BigBird": {
+      "n_images": 10,
+      "n_gt": 187,
+      "n_pred": 495,
+      "AP40px": 0.8088997954634388,
+      "best_F1": 0.7692307692307693,
+      "AP_IoU40": NaN,
+      "precision": 0.3414141414141414,
+      "recall": 0.9037433155080213,
+      "F1": 0.49560117302052786,
+      "count_MAE": 33.0,
+      "count_error": 1.6470588235294117
+    },
+    "Izembek_brant": {
+      "n_images": 10,
+      "n_gt": 1242,
+      "n_pred": 985,
+      "AP40px": 0.7970219477350083,
+      "best_F1": 0.7646782527007985,
+      "AP_IoU40": 0.4663315352463694,
+      "precision": 0.8598984771573605,
+      "recall": 0.6819645732689211,
+      "F1": 0.7606645711719803,
+      "count_MAE": 49.5,
+      "count_error": -0.2069243156199678
+    },
+    "Kabra_UAS_waterfowl": {
+      "n_images": 12,
+      "n_gt": 2243,
+      "n_pred": 2109,
+      "AP40px": 0.656803771975241,
+      "best_F1": 0.6472379295345803,
+      "AP_IoU40": 0.3584832250525966,
+      "precision": 0.6581318160265529,
+      "recall": 0.6188140882746321,
+      "F1": 0.6378676470588235,
+      "count_MAE": 79.5,
+      "count_error": -0.05974141774409273
+    },
+    "NOAA_Kotzebue_seals": {
+      "n_images": 10,
+      "n_gt": 24,
+      "n_pred": 229,
+      "AP40px": 0.023681991103754813,
+      "best_F1": 0.07860262008733625,
+      "AP_IoU40": 0.013921709581674328,
+      "precision": 0.039301310043668124,
+      "recall": 0.375,
+      "F1": 0.07114624505928854,
+      "count_MAE": 20.7,
+      "count_error": 8.541666666666666
+    }
+  },
+  "average": {
+    "AP40px": 0.5716018765693608,
+    "AP_IoU40": 0.2795788232935468,
+    "best_F1": 0.564937392888371,
+    "precision": 0.4746864361604307,
+    "recall": 0.6448804942628936,
+    "F1": 0.491319909077655,
+    "count_MAE": 45.675,
+    "count_error": 2.480514939208004,
+    "n_images": 42,
+    "n_gt": 3696,
+    "n_pred": 3818
+  },
+  "settings": {
+    "radius_px": 40.0,
+    "iou": 0.4,
+    "score_threshold": 0.3
+  }
+}

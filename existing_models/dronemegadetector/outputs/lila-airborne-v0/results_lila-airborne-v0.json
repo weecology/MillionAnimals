@@ -1,0 +1,91 @@
+{
+  "model": "DroneMegaDetector",
+  "split": "lila-airborne-v0",
+  "config": {
+    "weights": "DroneMegaDetector_RFDETRMedium_2026.10.04.pth",
+    "classes": [
+      "animal"
+    ],
+    "resolution": 1280,
+    "tile_size": 1280,
+    "tile_overlap": 100,
+    "score_threshold": 0.05,
+    "eval_score_threshold": 0.3,
+    "rfdetr": "unknown",
+    "seconds_per_image": 56.924,
+    "annotations": "/home/user/data/lila-airborne-v0/annotations.csv",
+    "python": "3.11.18"
+  },
+  "sources": {
+    "BigBird": {
+      "n_images": 10,
+      "n_gt": 187,
+      "n_pred": 84,
+      "AP40px": 0.5508176832855721,
+      "best_F1": 0.5397727272727273,
+      "AP_IoU40": NaN,
+      "precision": 0.8214285714285714,
+      "recall": 0.3689839572192513,
+      "F1": 0.5092250922509225,
+      "count_MAE": 12.3,
+      "count_error": -0.5508021390374331
+    },
+    "Izembek_brant": {
+      "n_images": 10,
+      "n_gt": 1242,
+      "n_pred": 765,
+      "AP40px": 0.7284776503237996,
+      "best_F1": 0.7164179104477613,
+      "AP_IoU40": 0.5059348017065403,
+      "precision": 0.9058823529411765,
+      "recall": 0.5579710144927537,
+      "F1": 0.6905829596412555,
+      "count_MAE": 57.3,
+      "count_error": -0.38405797101449274
+    },
+    "Kabra_UAS_waterfowl": {
+      "n_images": 12,
+      "n_gt": 2243,
+      "n_pred": 1535,
+      "AP40px": 0.8133403303808179,
+      "best_F1": 0.7964895635673624,
+      "AP_IoU40": 0.7405424387900648,
+      "precision": 0.9257328990228013,
+      "recall": 0.6335265269728043,
+      "F1": 0.7522498676548438,
+      "count_MAE": 64.66666666666667,
+      "count_error": -0.3156486847971467
+    },
+    "NOAA_Kotzebue_seals": {
+      "n_images": 10,
+      "n_gt": 24,
+      "n_pred": 43,
+      "AP40px": 0.44197258516932153,
+      "best_F1": 0.5128205128205129,
+      "AP_IoU40": 0.36555216113902217,
+      "precision": 0.32558139534883723,
+      "recall": 0.5833333333333334,
+      "F1": 0.41791044776119407,
+      "count_MAE": 3.1,
+      "count_error": 0.7916666666666666
+    }
+  },
+  "average": {
+    "AP40px": 0.6336520622898778,
+    "AP_IoU40": 0.5373431338785424,
+    "best_F1": 0.6413751785270909,
+    "precision": 0.7446563046853466,
+    "recall": 0.5359537080045357,
+    "F1": 0.592492091827054,
+    "count_MAE": 34.34166666666666,
+    "count_error": -0.11471053204560147,
+    "n_images": 42,
+    "n_gt": 3696,
+    "n_pred": 2427
+  },
+  "settings": {
+    "radius_px": 40.0,
+    "iou": 0.4,
+    "score_threshold": 0.3
+  }
+}
