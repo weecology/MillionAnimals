@@ -2,7 +2,25 @@
 
 This folder stores the first-pass curation outputs for the "Airborne data" worksheet from the MillionAnimals collection spreadsheet.
 
-## Files
+## Source catalogue (drives the docs)
+
+- `sources.yaml`: every source considered, with its status (candidate, needs-decision,
+  requested, blocked, downloaded, converted, released, rejected) and the reason for any
+  rejection or hold-up. The "Dataset tracking" and "Datasets" docs pages are generated from it
+  at every build (`docs/scripts/build_pages.py`).
+- `sync_issues.py`: copies Download/Source/Taxa/Platform/Labels/Size/License from each
+  `Add dataset:` issue into `sources.yaml`; `--check` reports drift (a weekly GitHub Action
+  runs it).
+- `update_stats.py`: run on HiPerGator; measures each source's raw size and counts converted
+  annotations into `source_stats.csv`.
+- `docs/scripts/make_dataset_previews.py`: run on HiPerGator after converting a source; draws a
+  sample image with annotations into `docs/public/datasets/<slug>.jpg`.
+
+To add a source: open an `Add dataset:` issue with the `new-data` label, run
+`sync_issues.py --add-new`, download, convert, then run `update_stats.py` and
+`make_dataset_previews.py` and commit the CSV and JPEG.
+
+## Spreadsheet triage files
 
 - `airborne_sources_registry.csv`: normalized table of all worksheet rows with inferred access category and extracted candidate download URLs.
 - `open_download_candidates.md`: subset of sources with links that look open/repository-backed.

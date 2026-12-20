@@ -1,0 +1,30 @@
+name: Source registry
+
+# Flags drift between the per-dataset GitHub issues and data_prep/source_registry/sources.yaml:
+# a new "new-data" issue with no entry, or a closed issue whose source is not released or
+# rejected. Fix it locally with `python data_prep/source_registry/sync_issues.py`.
+on:
+  schedule:
+    - cron: "17 13 * * 1"  # Mondays
+  issues:
+    types: [opened, edited, closed, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  check:
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'new-data')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Compare issues with sources.yaml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python data_prep/source_registry/sync_issues.py --check

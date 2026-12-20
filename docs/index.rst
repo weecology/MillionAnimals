@@ -10,6 +10,8 @@ The MillionAnimals seeks to collect a million animal locations to create a globa
 Current Status
 --------------
 
+See :doc:`dataset_tracking` for every source under consideration, how much is downloaded and converted, and which sources were rejected and why. The :doc:`leaderboard` is rebuilt from the committed evaluation results at every docs build.
+
 There are 3 datasets available for the MillionAnimals benchmark:
  
 * AnimalBoxes: A dataset of bounding boxes around animals from multiple sources.
@@ -44,6 +46,7 @@ Wildlife monitoring is critical for conservation, ecosystem management, and unde
 
    getting_started
    datasets
+   dataset_tracking
    dataset_structure
    training
    evaluation

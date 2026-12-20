@@ -1,0 +1,19 @@
+/* Dataset tracking: stat tiles and the size-on-disk bars. Series colour is slot 1 of the
+   reference palette, stepped for each mode; text stays in the theme's text colours. */
+:root { --ma-series-1: #257de0; }
+body[data-theme="dark"] { --ma-series-1: #338ced; }
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) { --ma-series-1: #338ced; }
+}
+
+.ma-tile .sd-card-body { text-align: center; padding: 0.75rem 0.5rem; }
+.ma-tile .sd-card-body p { margin: 0.1rem 0; }
+.ma-tile-value { font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.ma-tile-note { font-size: 0.75rem; color: var(--color-foreground-secondary); }
+
+table.ma-sizes { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.ma-sizes th, table.ma-sizes td { padding: 3px 8px; text-align: left; }
+table.ma-sizes td.ma-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.ma-sizes td.ma-barcell { width: 45%; }
+.ma-bar { height: 10px; background: var(--ma-series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+table.ma-sizes tbody tr:hover { background: var(--color-background-hover); }

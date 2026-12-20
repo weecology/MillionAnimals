@@ -52,6 +52,8 @@ dependencies = [
     "furo",
     "sphinx_markdown_tables",
     "myst_parser",
+    "sphinx-design",
+    "pyyaml",
     "albumentations",
     "torchmetrics",
     "docformatter",

@@ -1,0 +1,682 @@
+# MillionAnimals source catalogue: one entry per candidate source dataset.
+#
+# This file is the single record of which datasets have been tracked, downloaded, converted,
+# released or rejected. The docs build (docs/scripts/build_pages.py) turns it into the
+# "Dataset tracking" page and the per-source sections of "Datasets".
+#
+# Hand-edited fields: slug, status, geometry, raw_dirs, annotations, converter, eval_sets,
+# open_question, reason, notes.
+# For entries with a per-dataset GitHub issue ("Add dataset: ..."), sync_issues.py fills
+# name, url, citation, taxa, platform, labels, license and published_size from the issue
+# body. Edit the issue, not those fields, and re-run:
+#
+#     python data_prep/source_registry/sync_issues.py
+#
+# Measured sizes and counts live in source_stats.csv (update_stats.py, run on HiPerGator).
+#
+# status, in pipeline order:
+#   candidate       evaluated and open; not downloaded yet
+#   needs-decision  open, but a licence, format or scope question must be settled first
+#   requested       not public; needs outreach to the authors
+#   blocked         public, but the download fails from HiPerGator
+#   downloaded      raw files on HiPerGator; no converter run yet
+#   converted       annotations.csv written in the shared format (data_prep/converters)
+#   released        packaged into an AnimalBoxes / AnimalPoints / AnimalPolygons release
+#   rejected        will not be added; give the reason
+
+# --- Per-dataset issues (#8 to #32) -------------------------------------------------------
+
+- slug: weecology_bird_benchmark
+  name: Weecology global bird detection benchmark
+  issue: 8
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/5033174
+  citation: Weinstein et al. 2022, A general deep learning model for bird detection in high-resolution
+    airborne imagery (Ecological Applications)
+  taxa: 'Birds worldwide: terns (Senegal), penguins (Antarctica), albatross/rockhopper (Falklands), waterfowl
+    (New Mexico, Michigan), eiders/geese (Eastern Canada), Everglades wading birds, Palmyra seabirds,
+    Poland, Monash, SeabirdWatch, Neill'
+  platform: Drone and manned aircraft, RGB
+  labels: Bounding boxes, CSV `image_path, xmin, xmax, ymin, ymax, label`, already split into train/test
+    per dataset
+  license: CC BY 4.0
+  published_size: about 30 GB across 13 zips (everglades.zip 12.2 GB is the largest)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/weecology_bird_benchmark
+  - /orange/ewhite/b.weinstein/bird_detector/generalization/zenodo
+  notes: 4 zips downloaded in Dec 2026; the other 9 Zenodo zips were already on /orange (bird_detector/generalization/zenodo).
+
+- slug: delplanque2022_herdnet
+  name: Delplanque et al. 2022 African mammals
+  issue: 9
+  status: downloaded
+  geometry: box
+  url: https://doi.org/10.58119/ULG/MIRUU5
+  citation: Delplanque et al. 2022, Multispecies detection and identification of African mammals in aerial
+    imagery using CNNs (Remote Sensing in Ecology and Conservation)
+  taxa: Alcelaphinae (topi, hartebeest), buffalo, elephant, kob, warthog, waterbuck; DRC / Tanzania /
+    Kenya
+  platform: Manned aircraft, oblique RGB
+  labels: Bounding boxes, COCO JSON (`train/val/test_big_size_A_B_E_K_WH_WB.json` and `*_subframes_*.json`)
+  license: CC BY-NC-SA 4.0 (non-commercial, share-alike)
+  published_size: 13.2 GB (`general_dataset.zip`), dataset total 13.7 GB with code
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/delplanque2022_herdnet
+  open_question: CC BY-NC-SA 4.0. Decide whether non-commercial share-alike sources can be redistributed.
+
+- slug: koger2023_kenya
+  name: Koger et al. 2023 Kenya ungulates and geladas
+  issue: 10
+  status: blocked
+  geometry: box
+  url: https://edmond.mpg.de/dataset.xhtml?persistentId=doi:10.17617/3.EMRZGH
+  citation: Koger et al. 2023, Quantifying the movement, behaviour and environmental context of group-living
+    animals using drones and computer vision (J. Animal Ecology)
+  taxa: Zebra, impala, other ungulates (Kenya) and geladas (Ethiopia)
+  platform: Drone, nadir RGB video frames
+  labels: Bounding boxes; about 38,500 annotations (26,689 / 5,898 / 5,898 train/val/test per May et al.
+    2025, dataset 'BK-L23')
+  license: CC0 1.0
+  published_size: 67.1 GB, single `data-repo.zip`
+  reason: Edmond returns 403 behind a bot check from HiPerGator. Download from a browser and copy over.
+
+- slug: izembek_lagoon_waterfowl
+  name: Izembek Lagoon waterfowl
+  issue: 11
+  status: downloaded
+  geometry: box
+  url: https://lila.science/datasets/izembek-lagoon-waterfowl/
+  citation: Weiser et al. 2022 (USGS), Izembek Lagoon fall waterfowl survey
+  taxa: Brant, Canada goose, emperor goose, gulls; Alaska
+  platform: Manned aircraft, nadir RGB (8688x5792)
+  labels: Points converted to fixed-size boxes, COCO Camera Traps JSON; 521,270 boxes on 9,267 images
+    (about 4,281 empty)
+  license: CC0 1.0
+  published_size: 133 GB zip (`izembek-lagoon-birds.zip`), 265 GB including unzipped copies; metadata
+    zip 10 MB
+  raw_dirs:
+  - /orange/ewhite/b.weinstein/izembek-lagoon-waterfowl
+  eval_sets:
+  - lila-airborne-v0
+
+- slug: noaa_arctic_seals_2019
+  name: NOAA Arctic Seals 2019
+  issue: 12
+  status: downloaded
+  geometry: box
+  url: https://lila.science/datasets/noaa-arctic-seals-2019/
+  citation: NOAA Alaska Fisheries Science Center, Kotzebue Sound 2019 survey
+  taxa: Ringed seals and pups, bearded seals; Alaska sea ice
+  platform: Manned aircraft, paired RGB + thermal
+  labels: Bounding boxes, about 14,000 on RGB and 14,000 on thermal; detections CSV
+  license: CDLA-Permissive-1.0
+  published_size: about 415 GB in the bucket (about 80,000 images)
+  raw_dirs:
+  - /orange/ewhite/b.weinstein/MillionAnimals/noaa_arctic_seals_2019
+  eval_sets:
+  - lila-airborne-v0
+  notes: Subset only, the 4,113 frames with detections plus 500 empty frames (RGB and IR). 20 IR frames
+    are missing upstream.
+
+- slug: birdsai_conservation_drones
+  name: BIRDSAI / Conservation Drones thermal video
+  issue: 13
+  status: downloaded
+  geometry: box
+  url: https://lila.science/datasets/conservationdrones
+  citation: 'Bondi et al. 2020, BIRDSAI: A Dataset for Detection and Tracking in Aerial Thermal Infrared
+    Videos (WACV)'
+  taxa: Elephants, giraffes, lions, other mammals and humans; southern Africa
+  platform: Fixed-wing drone, thermal infrared video
+  labels: Bounding boxes in MOT CSV (frame, id, x, y, w, h, class, species); real and synthetic sequences
+  license: CDLA-Permissive-1.0
+  published_size: 2.8 GB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/birdsai_conservation_drones
+  notes: Real train and test sequences only; synthetic sequences skipped.
+
+- slug: aerial_elephant_dataset
+  name: Aerial Elephant Dataset
+  issue: 14
+  status: downloaded
+  geometry: point
+  url: https://zenodo.org/records/3234780
+  citation: Naudé & Joubert 2019, The Aerial Elephant Dataset (CVPR workshops)
+  taxa: African bush elephant; southern Africa
+  platform: Manned aircraft, oblique RGB
+  labels: Points; 15,581 elephants on 2,074 images
+  license: CC0 1.0
+  published_size: 16.3 GB (`AED.tar.gz`)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/aerial_elephant_dataset
+
+- slug: gray2019_cetaceans
+  name: Gray et al. 2019 cetacean drone imagery
+  issue: 15
+  status: downloaded
+  geometry: polygon
+  url: https://zenodo.org/records/4933008
+  citation: Gray et al. 2019, Drones and convolutional neural networks facilitate automated and accurate
+    cetacean species identification and photogrammetry (MEE)
+  taxa: Humpback, Antarctic minke and blue whales; Antarctica
+  platform: Drone, nadir RGB
+  labels: Polygon masks with species, VIA JSON (`via_region_data.json` per split)
+  license: CC0 1.0
+  published_size: 2.3 GB (train_subset_1/2, val, test zips)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/gray2019_cetaceans
+
+- slug: desgarnier2022_eagle_rays
+  name: Desgarnier et al. 2022 eagle rays, New Caledonia
+  issue: 16
+  status: converted
+  geometry: box
+  url: https://zenodo.org/records/6388595
+  citation: Desgarnier et al. 2022, Putting eagle rays on the map by coupling aerial video-surveys and
+    deep learning (Biological Conservation)
+  taxa: Spotted eagle rays; New Caledonia lagoon
+  platform: Manned aircraft (ULM), video frames, RGB
+  labels: One `.txt` per image (YOLO-style boxes, to confirm); 254 annotated JPEGs
+  license: CC BY 4.0
+  published_size: 318 MB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/desgarnier2022_eagle_rays
+  converter: data_prep/converters/sources/satellite_and_ulm.py
+
+- slug: hinke2022_penguins_fur_seals
+  name: Hinke et al. 2022 penguins and fur seals, thermal + RGB
+  issue: 17
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/6714100
+  citation: Hinke et al. 2022, Evaluating thermal and color sensors for automating detection of penguins
+    and pinnipeds in images collected with an unoccupied aerial system (Drones)
+  taxa: Gentoo and chinstrap penguins, Antarctic fur seals; Cape Shirreff, Antarctica
+  platform: Drone, paired thermal + RGB (FLIR Duo Pro R)
+  labels: CSV annotations per species/sensor (e.g. `Peng_RGB_MC_Training.csv`); 84 images in the archive;
+    sheet lists 6,314 objects
+  license: CC BY 4.0
+  published_size: 214 MB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/hinke2022_penguins_fur_seals
+  open_question: Only 84 images are in the archive; check the annotation geometry before converting.
+
+- slug: antarctic_penguin_density
+  name: Antarctic penguin colonies density-map dataset
+  issue: 18
+  status: downloaded
+  geometry: point
+  url: https://zenodo.org/records/7702635
+  citation: Counting animals in aerial images with a density map estimation model (Ecological Informatics);
+    Dryad mirror doi:10.5061/dryad.8931zcrv8
+  taxa: Pygoscelis penguins; Antarctica
+  platform: Drone / aerial, RGB, low resolution
+  labels: Point annotations exported as JSON per annotator set (JACK, LUKE, MAISIE, THOMAS); sheet lists
+    137,365 objects
+  license: CC0 1.0
+  published_size: 361 MB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/antarctic_penguin_density
+
+- slug: savmap_kuzikus
+  name: SAVMAP Kuzikus savanna mammals
+  issue: 19
+  status: downloaded
+  geometry: polygon
+  url: https://zenodo.org/records/1204408
+  citation: Reinhard et al. / Ofli et al. 2016 SAVMAP, Kuzikus reserve
+  taxa: Large mammals (rhino, eland, kudu, oryx and others, mostly labelled 'animal'); Namibia
+  platform: Drone (eBee), nadir RGB
+  labels: Polygons, GeoJSON/shapefile (`savmap_annotations_2014.geojson`), 654 JPGs, about 1,183 objects
+  license: Academic Free License 3.0
+  published_size: 3.5 GB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/savmap_kuzikus
+
+- slug: eikelboom2019_savanna_mammals
+  name: Eikelboom et al. 2019 savanna mammals, aerial survey
+  issue: 20
+  status: downloaded
+  geometry: box
+  url: https://data.4tu.nl/articles/_/12713903/1
+  citation: Eikelboom et al. 2019, Improving the precision and accuracy of animal population estimates
+    with aerial image object detection (MEE)
+  taxa: Zebra, elephant, giraffe; Tsavo, Kenya
+  platform: Manned aircraft, oblique RGB
+  labels: Bounding boxes; about 4,300 annotations (3,003 / 452 / 850)
+  license: CC0
+  published_size: 6.15 GB (`data.zip`)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/eikelboom2019_savanna_mammals
+
+- slug: duporge2021_elephants_worldview
+  name: Duporge et al. 2021 African elephants in WorldView satellite imagery
+  issue: 21
+  status: converted
+  geometry: box
+  url: https://zenodo.org/records/17360762
+  citation: Duporge et al. 2021, Using very-high-resolution satellite imagery and deep learning to detect
+    and count African elephants in heterogeneous landscapes (RSEC)
+  taxa: African elephant; Addo, South Africa and Botswana
+  platform: Satellite (WorldView-3/4), 600x600 chips
+  labels: Bounding boxes, `train_labels.csv` / `test_labels.csv`; 212 PNG chips
+  license: CC BY 4.0 (imagery (c) Maxar; credit required)
+  published_size: 143 MB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/duporge2021_elephants_worldview
+  converter: data_prep/converters/sources/satellite_and_ulm.py
+
+- slug: white_rhino_worldview
+  name: white rhino detection in WorldView satellite imagery
+  issue: 22
+  status: converted
+  geometry: box
+  url: https://zenodo.org/records/17360632
+  citation: Automated Rhinoceros Detection in Satellite Imagery using Deep Learning (Scientific Reports)
+  taxa: White rhinoceros; rhino farm, South Africa
+  platform: Satellite (WorldView-3), 512x512 chips
+  labels: YOLO boxes; `Real_Labels.zip` has 860 real images + labels; separate synthetic set
+  license: CC BY 4.0 (imagery (c) Maxar)
+  published_size: 37 MB real labels + images (synthetic textures 3.6 GB not needed)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/white_rhino_worldview
+  converter: data_prep/converters/sources/satellite_and_ulm.py
+
+- slug: icaerus_cattle
+  name: ICAERUS grazing cattle, France
+  issue: 23
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/11048412
+  citation: ICAERUS Horizon project (Idele), livestock monitoring use case
+  taxa: Cattle; farms in western France
+  platform: Drone (DJI Mavic 3 Enterprise/Thermal), nadir RGB
+  labels: Bounding boxes, Pascal VOC XML + YOLO TXT; 4,941 boxes on 1,385 images
+  license: CC BY 4.0
+  published_size: 16.6 GB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/icaerus_cattle
+
+- slug: icaerus_goats
+  name: ICAERUS annotated goats, France
+  issue: 24
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/14929694
+  citation: ICAERUS Horizon project (Idele), small ruminants use case
+  taxa: Goats; France
+  platform: Drone, low altitude, nadir and oblique RGB
+  labels: Bounding boxes, 2,790 boxes; 287 JPGs plus nested zips
+  license: CC BY 4.0
+  published_size: 177 MB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/icaerus_goats
+
+- slug: auth_sheep
+  name: AUTH-Sheep drone video
+  issue: 25
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/13843376
+  citation: 'Doll et al. 2024, AUTH-Sheep: An Annotated Video Dataset for Detection and Tracking of Sheep
+    in UAV Imagery (CamTrap workshop)'
+  taxa: Sheep; Greece
+  platform: Drone video, RGB
+  labels: Oriented bounding boxes per frame (`videoN_annotations_obb.json`), 4 videos
+  license: CC BY 4.0
+  published_size: about 1.5 GB (videos + JSON)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/auth_sheep
+  notes: Oriented boxes; convert to axis-aligned boxes or polygons.
+
+- slug: waid
+  name: WAID wildlife aerial images from drone
+  issue: 26
+  status: downloaded
+  geometry: box
+  url: https://github.com/xiaohuicui/WAID
+  citation: 'Mou et al. 2023, WAID: A Large-Scale Dataset for Wildlife Detection with Drones (Applied
+    Sciences)'
+  taxa: Sheep, cattle, seal, camel, kiang, zebra
+  platform: Drone, RGB
+  labels: YOLO boxes; about 14,000 images and 14,275 objects
+  license: 'None stated: repo has no LICENSE file'
+  published_size: In-repo (images and labels committed under `WAID/`)
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/waid
+  open_question: The repo has no licence file, and some images are reused from other datasets. Ask the
+    authors before redistributing.
+
+- slug: awir
+  name: AWIR aerial wildlife image repository, Mississippi State
+  issue: 27
+  status: blocked
+  geometry: box
+  url: https://scholarsjunction.msstate.edu/gri-publications/2/
+  citation: Aerial Wildlife Image Repository for animal monitoring with drones in the age of AI (Database,
+    2024, doi:10.1093/database/baae070)
+  taxa: Cow, deer, horse (the downloads); the full repository has 13 species
+  platform: Drone, RGB and thermal
+  labels: Bounding boxes, COCO JSON; 6,587 objects on 1,325 images across the full repository
+  license: Not stated; cite the paper
+  published_size: about 186 MB (AWIR-Cow 71 MB, AWIR-Deer 60 MB, AWIR-Horse 56 MB)
+  reason: The zip links are built by JavaScript, so they cannot be fetched from HiPerGator. Download from
+    a browser.
+
+- slug: duke_olive_ridley_turtles
+  name: Duke olive ridley sea turtles, Ostional
+  issue: 28
+  status: downloaded
+  geometry: box
+  url: https://zenodo.org/records/5004596
+  citation: Gray et al. 2019, A convolutional neural network for detecting sea turtles in drone imagery
+    (MEE); Dryad doi:10.5061/dryad.5h06vv2
+  taxa: Olive ridley sea turtles; Ostional, Costa Rica
+  platform: Drone, nadir RGB
+  labels: 'Unclear: `turtle_image_metadata.csv` (41 MB) holds detections/validated false positives; `duke_turtles_r1.zip`
+    holds 390 JPGs (likely crops)'
+  license: CC0 1.0
+  published_size: 7.8 GB
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/duke_olive_ridley_turtles
+  open_question: The annotation format is unclear; inspect turtle_image_metadata.csv before writing a
+    converter.
+
+- slug: bucktales
+  name: BuckTales blackbuck drone dataset
+  issue: 32
+  status: blocked
+  geometry: box
+  url: https://doi.org/10.17617/3.JCZ9WK (Edmond)
+  citation: 'Naik et al. 2024, BuckTales: A multi-UAV dataset for multi-object tracking and re-identification
+    of wild antelopes (NeurIPS Datasets & Benchmarks)'
+  taxa: Blackbuck antelope; Tal Chhapar, India
+  platform: Multiple drones, nadir RGB video
+  labels: 'Detection set: bounding boxes on 320 images (about 18,500 boxes), COCO and YOLOv8. MOT set:
+    per-frame boxes with IDs on 12 videos (over 1.2M boxes).'
+  license: CC BY-SA 4.0
+  published_size: '`Detection_Dataset.zip` 3.3 GB; `MOT_Dataset.zip` 17 GB; Re-ID set 65 GB (not needed)'
+  reason: Edmond returns 403 behind a bot check from HiPerGator. Download from a browser and copy over.
+
+- slug: iguanas_from_above
+  name: Iguanas from Above (Galápagos marine iguanas)
+  status: downloaded
+  geometry: point
+  citation: Varela-Jaramillo et al. 2024, Iguanas from Above
+  taxa: Galápagos marine iguana
+  platform: Drone, RGB
+  labels: Expert point marks (gold standard), Zooniverse CSV
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/iguanas_from_above_citizen_scientists_provide_reliable_counts_of_endangered_gal_pagos_mari
+  converter: data_prep/converters/sources/iguanas_from_above.py
+  open_question: The download holds the gold-standard CSVs only; the images must be fetched before the
+    converter can run.
+
+- slug: wildlifemapper
+  name: WildlifeMapper multi-species savanna dataset
+  issue: 31
+  status: requested
+  geometry: box
+  citation: Kumar et al. 2024, WildlifeMapper (CVPR)
+  converter: data_prep/converters/sources/wildlifemapper.py
+  reason: The boxes have not been released (pending WRTI approval). Ask the DroneMegaDetector coauthors
+    for their copy.
+
+- slug: noaa_right_whale_kaggle
+  name: NOAA right whale recognition (Kaggle)
+  status: candidate
+  geometry: box
+  url: https://www.kaggle.com/c/noaa-right-whale-recognition
+  taxa: North Atlantic right whale
+  platform: Helicopter, oblique RGB
+  converter: workflows/kaggle_noaa_right_whale/format_for_animalboxes.py
+  open_question: Kaggle competition terms; check that they allow redistribution.
+
+- slug: bambi
+  name: BAMBI family (thermal + RGB UAV deer and wild boar)
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://zenodo.org/records/15773102
+  citation: Praschl et al. 2026, BAMBI
+  taxa: Red deer, roe deer, wild boar; Central Europe
+  platform: Drone, nadir thermal + RGB
+  labels: YOLO boxes, single animal class
+  license: CC BY 4.0
+  published_size: 9.4 GB (detection set); 18.7 GB RGB/thermal pairs; 63.6 GB MOT; 44.5 GB geo-referenced
+    part 6
+  notes: Lead with the 19,252-frame detection set. Parts 3, 4, 5, 7 and 8 have not been checked.
+
+- slug: camel_uav
+  name: CAMEL-UAV llamas and alpacas, Peru
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://zenodo.org/records/23600593
+  taxa: Llama, alpaca; Peru
+  platform: Drone, nadir RGB
+  labels: 42,424 boxes on 1,952 images
+  license: CC BY 4.0
+  notes: Small and clean; the easiest first data_prep PR.
+
+- slug: wildbox
+  name: WildBox African savanna video frames
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://huggingface.co/datasets/3DOMFBK/WildBox
+  taxa: Giraffe, zebra, elephant, gazelle, rhino; African savanna
+  platform: Drone video, RGB
+  labels: 237,505 3D oriented boxes on 59,758 frames
+  published_size: about 39 GB
+  open_question: Boxes are 3D oriented; needs a 3D-to-2D conversion.
+
+- slug: idele_sheep
+  name: Drone images of sheep (Idele / ICAERUS)
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://zenodo.org/records/18889623
+  taxa: Sheep; France
+  platform: Drone, nadir and oblique RGB
+  labels: 18,018 YOLO boxes on 809 images
+  license: CC BY 4.0
+  published_size: 8.4 GB
+
+- slug: terschelling_geese
+  name: Brent and barnacle geese, Terschelling
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://zenodo.org/records/25185058
+  taxa: Brent goose, barnacle goose; Netherlands
+  platform: Drone, RGB
+  labels: about 16,344 crops, 4 classes
+  published_size: 25.2 GB
+  notes: The archive also holds a camera-trap subset that data_prep must drop.
+
+- slug: big_bird
+  name: Big Bird (LILA)
+  issue: 5
+  status: needs-decision
+  geometry: box
+  url: https://lila.science/datasets/big-bird/
+  citation: Wilson et al. 2026, RSEC
+  taxa: About 100 bird species, global
+  platform: Drone, RGB
+  labels: About 49,500 boxes and polygons on about 4,300 to 4,800 images
+  license: UQ Permitted Re-Use with Acknowledgement
+  eval_sets:
+  - lila-airborne-v0
+  open_question: Confirm the UQ licence allows redistribution in a benchmark.
+
+- slug: caribou_owl
+  name: Caribou Aerial Patches (OWL)
+  issue: 5
+  status: needs-decision
+  geometry: point
+  url: https://zenodo.org/records/20767534
+  taxa: Caribou; Alaska
+  platform: Manned aircraft, RGB
+  labels: About 285,700 points on 26,124 patches
+  license: CC BY-NC-SA 4.0
+  published_size: 13.2 GB
+  open_question: Points only, and non-commercial share-alike.
+
+- slug: mmla
+  name: MMLA (Imageomics)
+  issue: 5
+  status: candidate
+  geometry: box
+  url: https://huggingface.co/imageomics
+  taxa: Zebra, giraffe, onager, African wild dog
+  platform: Drone, RGB
+  notes: Now on Hugging Face; also see the SmartWilds collection (#4).
+
+- slug: wur_cattle_lidar
+  name: Cattle growth monitoring, UAV LiDAR + RGB (WUR)
+  issue: 5
+  status: needs-decision
+  geometry: box
+  url: https://doi.org/10.5281/zenodo.13364663
+  taxa: Simmental cattle
+  license: CC BY 4.0
+  published_size: 26.5 GB
+  open_question: Whether dataShare.zip holds usable annotations has not been checked.
+
+- slug: bambi_reid
+  name: BAMBI Re-ID
+  issue: 5
+  status: needs-decision
+  geometry: box
+  url: https://zenodo.org/records/15532500
+  published_size: 75.4 MB
+  open_question: Unknown whether it has per-frame boxes or only identity crops.
+
+- slug: bambi_part2_owl_transfer
+  name: BAMBI Part 2, OWL-transferred RGB annotations
+  issue: 5
+  status: needs-decision
+  geometry: box
+  url: https://zenodo.org/records/22271042
+  open_question: Boxes were machine-transferred from thermal and not reviewed by hand.
+
+- slug: allin2026_savanna
+  name: Multi-species wildlife, South African savanna (Allin et al. 2026)
+  issue: 5
+  status: requested
+  geometry: box
+  url: https://datadryad.org/dataset/doi:10.5061/dryad.9ghx3ffvc
+  taxa: Impala, nyala, sable, roan, buffalo
+  platform: Drone, nadir RGB
+  labels: 20,137 images with boxes
+  published_size: 446 GB
+  reason: Confirm the licence and access with the authors; a draft email is in issue 5.
+
+- slug: ljmu_conservation_drones
+  name: LJMU / Conservation Drones proprietary field data
+  issue: 31
+  status: requested
+  geometry: box
+  reason: Proprietary DroneMegaDetector training data; ask Wich and Elchik what it contains and whether
+    it can be shared.
+
+- slug: dmd_hippo_test
+  name: DroneMegaDetector hippopotamus test set
+  issue: 31
+  status: requested
+  geometry: box
+  labels: 8,107 animals
+  reason: No citation or link; ask who collected it.
+
+- slug: shao2020_cattle
+  name: Shao et al. 2020 cattle
+  issue: 31
+  status: requested
+  geometry: box
+  url: http://bird.nae-lab.org/cattle/
+  reason: The plain-HTTP host would not load; ask the coauthors for their copy.
+
+- slug: delplanque2024_comoe
+  name: Delplanque, Linchant et al. 2024, Comoé NP oblique survey
+  issue: 31
+  status: requested
+  geometry: box
+  reason: The data statement says the data are confidential.
+
+- slug: price2025_mpala_zebra
+  name: Price, Khandelwal et al. 2025 zebra behaviour, Mpala
+  issue: 31
+  status: requested
+  geometry: box
+  labels: 4,283 boxes on about 1,000 frames
+  reason: The paper says the data are public, but the host has not been found.
+
+- slug: bambi_environment
+  name: BAMBI Environment Annotations, Part 1
+  issue: 5
+  status: rejected
+  url: https://zenodo.org/records/22299388
+  reason: Environment masks only, no animals.
+
+- slug: from_noise_to_nature
+  name: From Noise to Nature
+  issue: 5
+  status: rejected
+  url: https://zenodo.org/records/21401889
+  reason: Diffusion-generated synthetic whale images built on an already-tracked dataset.
+
+- slug: south_sudan_antelope
+  name: Three-branch detection framework, South Sudan antelope
+  issue: 5
+  status: rejected
+  url: https://arxiv.org/pdf/2610.17067
+  reason: Methods paper; no dataset released.
+
+- slug: wildlife_aerial_imagery_kaggle
+  name: Wildlife Aerial Imagery Dataset (Kaggle, sugamg 2026)
+  issue: 31
+  status: rejected
+  reason: A repack of WAID-style classes; use the original sources instead.
+
+- slug: songdo_vision
+  name: Songdo Vision (Fonod et al. 2025)
+  issue: 31
+  status: rejected
+  reason: Vehicles only; out of scope.
+
+- slug: manipal_uav
+  name: Manipal-UAV (Akshatha et al. 2023)
+  issue: 31
+  status: rejected
+  reason: People only; out of scope.
+
+- slug: delplanque2023_uganda
+  name: Delplanque, Lamprey et al. 2023, Uganda oblique survey
+  issue: 31
+  status: rejected
+  reason: Cited only in an introduction, and no public data were found.
+
+- slug: sitka_deer_thermal
+  name: Thermal drones vs camera traps, Sitka black-tailed deer
+  status: needs-decision
+  open_question: The Dryad files are capture histories and trap nights, not annotated imagery, and the
+    API download fails. Proposed reject.
+
+- slug: drones_terrestrial_mammals_experiment
+  name: An experimental approach to evaluate drones in terrestrial mammal research
+  status: needs-decision
+  open_question: The download is two supplementary spreadsheets, with no imagery. Proposed reject.
+
+- slug: african_hoofed_cnn
+  name: Detecting African hoofed animals in aerial imagery using CNNs
+  status: needs-decision
+  open_question: The record holds only the paper PDF. Proposed reject unless the authors share the data.
+
+- slug: drone_ground_truth_protocol
+  name: Drone and ground-truth data collection protocol
+  status: needs-decision
+  raw_dirs:
+  - /blue/ewhite/b.weinstein/MillionAnimals/raw/drone_and_ground_truth_data_collection_image_annotation_and_machine_learning_a_protocol_fo
+  open_question: The repo holds code, class definitions and Quarto files; no annotated imagery found yet.

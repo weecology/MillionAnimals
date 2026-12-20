@@ -34,42 +34,28 @@ All point sources are used to train and predict all box sources.
 
 ## Submit to the leaderboard
 
-Once you have trained a model and evaluated its performance, you can submit your results to the MillionAnimals leaderboard. Here's how:
+The tables below are rebuilt from the committed result files at every docs build, so a
+merged pull request is all it takes to appear on the leaderboard.
 
-1. Create a public repository with your code and model training scripts. Make sure to include:
-   - Clear instructions for reproducing your results
-   - Requirements file listing all dependencies
-   - Training configuration files/parameters
-   - Code for data preprocessing and augmentation
-   - Model architecture definition
-   - Evaluation code
+1. Write predictions for the evaluation set in the shared annotation format (WKT
+   `geometry`, `image_path`, `score`, `source`). `existing_models/<model>/predict.py` shows
+   the pattern; reuse `existing_models/common.py` so your model sees the same images and is
+   scored the same way as every other row.
+2. Score them with `src/millionanimals/evaluation.py`, which writes
+   `results_<split>.json` and `results_<split>.txt`. The JSON holds the per-source metrics
+   and a `config` block (weights, revision, tiling, thresholds) that becomes the Run
+   configuration row.
+3. Open a pull request that adds:
+   - the results directory (for example `existing_models/<model>/outputs/<split>/`);
+   - one line for your run in the `RUNS` list of `scripts/make_benchmark_table.py`;
+   - a row in the Models table below, with a link to the weights (a Hugging Face model
+     repository is preferred) and their licence;
+   - a link to the code that trained the model.
+4. When the pull request is merged, Read the Docs rebuilds the site and your row appears.
+   To preview it first, run `python scripts/make_benchmark_table.py --print`.
 
-2. Generate predictions on the test split:
-   ```python
-   test_dataset = dataset.get_subset("test")  # Use test split
-   test_loader = get_eval_loader("standard", test_dataset, batch_size=16)
-   
-   predictions = []
-   for metadata, images, _ in test_loader:
-       pred = model(images)
-       predictions.append(pred)
-   ```
-
-3. Save visual examples of your model's predictions:
-   ```python
-   # Save a few example predictions
-   dataset.visualize_predictions(
-       predictions[:5], 
-       save_dir="prediction_examples/"
-   )
-   ```
-
-4. Submit a pull request to the [MillionAnimals repository](https://github.com/weecology/MillionAnimals) with:
-   - Link to your code repository
-   - Model description and approach
-   - Performance metrics on test set
-   - Example prediction visualizations
-   - Instructions for reproducing results
+Only runs listed in `RUNS` are published, so exploratory runs never reach the leaderboard
+by accident.
 
 # Results
 
